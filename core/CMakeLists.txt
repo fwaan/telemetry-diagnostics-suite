@@ -1,0 +1,15 @@
+cmake_minimum_required(VERSION 3.21)
+
+file(GLOB_RECURSE CORE_RESOURCES
+    cpp/*.cpp
+)
+
+add_library(core_lib STATIC ${CORE_SOURCES})
+
+target_include_directories(core_lib PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/hpp
+)
+
+target_include_directories(core_lib PRIVATE
+    ${CMAKE_CURRENT_SOURCE_DIR}/cpp
+)
