@@ -2,3 +2,6 @@
 #diagrammi documentazione
 /uml/*
 /testone/*
+Doxyfile
+/html/*
+/latex/*
