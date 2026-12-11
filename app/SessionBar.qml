@@ -10,7 +10,8 @@ Rectangle {
 
     visible: !!session
     implicitHeight: visible ? 44 : 0
-    color: "#e3f2fd"
+    color: Theme.tint(Theme.primary)
+    radius: Theme.radius
 
     function fmt(sec) {
         const m = Math.floor(sec / 60)
@@ -25,7 +26,7 @@ Rectangle {
         spacing: 20
         visible: !!root.session
 
-        Label { text: "● REC"; color: "#c62828"; font.bold: true }
+        Label { text: "● REC"; color: Theme.critical; font.bold: true }
         Label { text: root.session ? "Operator: " + root.session.config.operator : "" }
         Label {
             text: !root.session ? "" :

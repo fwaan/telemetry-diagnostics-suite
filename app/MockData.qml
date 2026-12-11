@@ -13,6 +13,9 @@ QtObject {
     // contatore di cambiamenti della struttura ( sensori aggiunti, modificati o rimossi)
     property int structureVersion: 0
 
+    // TopBar.qml
+    property bool brokerConnected: true
+
     signal sessionEnded(var session)
     signal ticked
 
@@ -342,7 +345,7 @@ QtObject {
     }
 
     function statusColor(st) {
-        return st === "ok" ? "#2e7d32" : st === "warning" ? "#f9a825" : st === "critical" ? "#c62828" : "#9e9e9e";
+        return Theme.statusColor(st);
     }
 
     function statusLabel(st) {

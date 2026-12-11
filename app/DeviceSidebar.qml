@@ -1,25 +1,38 @@
 pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
 
-Pane {
+Rectangle {
     id: root
-    padding: 0
 
+    property string filterText: ""
     signal deviceSelected(int index)
-    signal configureDeviceRequested
+    signal configureDeviceRequested()
+
+    color: Theme.surface
+
+    // bordo a destra
+    Rectangle {
+        anchors.right: parent.right
+        width: 1
+        height: parent.height
+        color: Theme.border
+    }
 
     ColumnLayout {
         anchors.fill: parent
-        spacing: 0
+        anchors.margins: 16
+        spacing: 8
 
         Label {
-            text: "Devices"
-            font.pixelSize: 18
-            font.bold: true
-            Layout.margins: 12
+            text: "DEVICES"
+            font.pixelSize: 12
+            font.weight: Font.DemiBold
+            font.letterSpacing: 1
+            color: Theme.textMuted
+            Layout.topMargin: 8
+            Layout.bottomMargin: 4
         }
 
         ListView {
@@ -27,11 +40,9 @@ Pane {
             Layout.fillWidth: true
             Layout.fillHeight: true
             clip: true
+            spacing: 4
             currentIndex: -1
-            ScrollBar.vertical: ScrollBar {
-                policy: ScrollBar.AsNeeded
-            }
-
+            ScrollBar.vertical: ScrollBar { policy: ScrollBar.AsNeeded }
             model: MockData.devices
 
             delegate: ItemDelegate {
@@ -41,54 +52,58 @@ Pane {
                 required property string name
                 required property string status
 
-                readonly property bool matches: filterField.text === "" || deviceId.toLowerCase().includes(filterField.text.toLowerCase())
+                readonly property bool matches:
+                    root.filterText === "" ||
+                    deviceId.toLowerCase().includes(root.filterText.toLowerCase())
+                readonly property bool selected: ListView.isCurrentItem
 
                 visible: matches
-                height: matches ? implicitHeight : 0
+                height: matches ? 44 : 0
                 width: ListView.view.width
-                highlighted: ListView.isCurrentItem
                 onClicked: {
-                    list.currentIndex = index;
-                    root.deviceSelected(index);
+                    list.currentIndex = index
+                    root.deviceSelected(index)
+                }
+
+                background: Rectangle {
+                    radius: 6
+                    color: deviceDelegate.selected ? Theme.tint(Theme.primary)
+                         : deviceDelegate.hovered ? Theme.tint(Theme.textMuted)
+                         : "transparent"
                 }
 
                 contentItem: RowLayout {
                     spacing: 10
                     Rectangle {
-                        Layout.preferredWidth: 12
-                        Layout.preferredHeight: 12
-                        radius: 6
-                        color: MockData.statusColor(deviceDelegate.status)
+                        Layout.preferredWidth: 8
+                        Layout.preferredHeight: 8
+                        radius: 4
+                        color: Theme.statusColor(deviceDelegate.status)
                     }
                     Label {
                         text: deviceDelegate.name
                         Layout.fillWidth: true
                         elide: Text.ElideRight
+                        font.pixelSize: 14
+                        font.weight: deviceDelegate.selected ? Font.DemiBold : Font.Normal
+                        color: deviceDelegate.selected ? Theme.primary : Theme.text
                     }
                     Label {
                         visible: MockData.sessions[deviceDelegate.deviceId] !== undefined
-                        text: "● REC"
-                        color: "#c62828"
+                        text: "REC"
+                        color: Theme.critical
+                        font.pixelSize: 11
                         font.bold: true
                     }
-                    Label {
-                        text: "[" + MockData.statusLabel(deviceDelegate.status) + "]"
-                    }
+                    StatusChip { status: deviceDelegate.status }
                 }
             }
         }
 
-        TextField {
-            id: filterField
+        AppButton {
+            text: "+  Configure new device"
+            primary: true
             Layout.fillWidth: true
-            Layout.margins: 8
-            placeholderText: "Filter by ID"
-        }
-
-        Button {
-            text: "Configure new device  +"
-            Layout.fillWidth: true
-            Layout.margins: 8
             onClicked: root.configureDeviceRequested()
         }
     }
