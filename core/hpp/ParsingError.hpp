@@ -162,4 +162,13 @@ namespace ParsingError{
      * @returns ErrorInfo with code EmptyPayload
      */
     ErrorInfo emptyPayload();
+
+    /**
+     * @brief turns eValue enum to corrispective string
+     * 
+     * @param code error code to be converted
+     * 
+     * @returns string representation for eValue type
+     */
+    std::string toString(eValue code);
 };

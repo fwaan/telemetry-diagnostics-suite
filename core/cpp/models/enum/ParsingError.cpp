@@ -50,3 +50,18 @@ ParsingError::ErrorInfo ParsingError::sensorTopicMismatch(std::string_view senso
 ParsingError::ErrorInfo ParsingError::emptyPayload(){
     return ErrorInfo(eValue::EmptyPayload, "Empty Payload: ");
 }
+
+std::string ParsingError::toString(eValue code){
+    switch(code){
+        case eValue::InvalidJson: return "InvalidJson";
+        case eValue::MissingField: return "MissingField";
+        case eValue::InvalidType: return "InvalidType";
+        case eValue::UnitMismatch: return "UnitMismatch";
+        case eValue::UnknownSensor: return "UnknownSensor";
+        case eValue::InvalidTimeStamp: return "InvalidTimeStamp";
+        case eValue::DeviceTopicMismatch: return "DeviceTopicMismatch";
+        case eValue::SensorTopicMismatch: return "SensorTopicMismatch";
+        case eValue::EmptyPayload: return "EmptyPayload";
+    }
+    return "UnknownParsingError";
+}
