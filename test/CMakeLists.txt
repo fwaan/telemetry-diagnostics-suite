@@ -11,6 +11,7 @@ FetchContent_Declare(
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
+set(BUILD_GMOCK ON CACHE BOOL "" FORCE) 
 #evita problemi runtime windows
 set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 
@@ -18,12 +19,15 @@ FetchContent_MakeAvailable(googletest)
 
 add_executable(core_tests
     core/InitializationTest.cpp
+    core/ParsingErrorTest.cpp
+    core/UnitOfMeasaurementTest.cpp
 )
 
 target_link_libraries(core_tests
     PRIVATE
         core_lib
         GTest::gtest_main
+        GTest::gmock
 )
 
 include(GoogleTest)

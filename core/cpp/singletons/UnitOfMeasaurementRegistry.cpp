@@ -1,4 +1,4 @@
-#include"UnitOfMesaurementRegistry.hpp"
+#include"UnitOfMeasaurementRegistry.hpp"
 
 
 unit_of_measaurement_id_t UnitOfMeasaurementRegistry::getCount() const{
@@ -25,6 +25,14 @@ std::optional<unit_of_measaurement_id_t> UnitOfMeasaurementRegistry::getId(const
     std::shared_lock<std::shared_mutex> lock(mux);
     auto it = toId.find(unit_of_measaurement);
     if(it == toId.end())
+        return std::nullopt;
+    return it->second;
+}
+
+std::optional<std::string> UnitOfMeasaurementRegistry::getUnit(unit_of_measaurement_id_t id) const{
+    std::shared_lock<std::shared_mutex> lock(mux);
+    auto it = toString.find(id);
+    if(it == toString.end())
         return std::nullopt;
     return it->second;
 }

@@ -37,10 +37,13 @@ class UnitOfMeasaurementRegistry{
 
     UnitOfMeasaurementRegistry() = default;
     ~UnitOfMeasaurementRegistry() = default;
+    
+
+public:
+
     UnitOfMeasaurementRegistry(UnitOfMeasaurementRegistry&) = delete;
     UnitOfMeasaurementRegistry& operator=(UnitOfMeasaurementRegistry&) = delete;
 
-public:
     static UnitOfMeasaurementRegistry& getInstance(){
         static UnitOfMeasaurementRegistry instance;
         return instance;
@@ -67,5 +70,15 @@ public:
      * @returns optional containing the id of the unit passed or nullopt if not found
      */
     std::optional<unit_of_measaurement_id_t> getId(const std::string& unit_of_mesaurament) const;
+
+    /**
+     * @brief gets the unit from the id
+     * 
+     * @param id of the unit to be found
+     * 
+     * @returns optional containing the name of the unit of mesaure as a string if present or nullopt if not found
+     * note that a hard copy has to be passed in order to to maintain thread safety
+     */
+    std::optional<std::string> getUnit(unit_of_measaurement_id_t id) const;
 
 };
