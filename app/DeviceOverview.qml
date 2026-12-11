@@ -1,5 +1,4 @@
 pragma ComponentBehavior: Bound
-
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -11,39 +10,96 @@ Page {
     readonly property var device: MockData.devices.get(deviceIndex)
     readonly property var session: MockData.sessions[device.deviceId]
 
-    signal sensorSelected(int sensorIndex)
+    // conteggi per i kpitiles
+    property int totalCount: 0
+    property int activeCount: 0
+    property int okCount: 0
+    property int warningCount: 0
+    property int criticalCount: 0
 
+    signal sensorSelected(int sensorIndex)
     onSensorSelected: i => root.StackView.view.push(sensorPage, {
             deviceIndex: root.deviceIndex,
             sensorIndex: i
         })
 
     function viewNames(version) {
-        const names = ["Overview"]
+        const names = ["Overview"];
         for (let i = 0; i < device.sensors.count; ++i)
-            names.push(device.sensors.get(i).sensorId)
-        return names
+            names.push(device.sensors.get(i).sensorId);
+        return names;
     }
 
-    header: ColumnLayout {
-        spacing: 0
+    function refreshCounts() {
+        let a = 0, o = 0, w = 0, c = 0;
+        const n = device.sensors.count;
+        for (let i = 0; i < n; ++i) {
+            const st = device.sensors.get(i).status;
+            if (st !== "offline")
+                a++;
+            if (st === "ok")
+                o++;
+            else if (st === "warning")
+                w++;
+            else if (st === "critical")
+                c++;
+        }
+        totalCount = n;
+        activeCount = a;
+        okCount = o;
+        warningCount = w;
+        criticalCount = c;
+    }
 
-        ToolBar {
-            Layout.fillWidth: true
+    function ratioOf(part, whole) {
+        return whole > 0 ? part / whole : 0;
+    }
+
+    Component.onCompleted: refreshCounts()
+
+    background: Rectangle {
+        color: Theme.background
+    }
+
+    ScrollView {
+        id: scroll
+        anchors.fill: parent
+        contentWidth: availableWidth
+
+        ColumnLayout {
+            x: 24
+            width: scroll.availableWidth - 48
+            spacing: 24
+
+            // intestazione
             RowLayout {
-                anchors.fill: parent
-                anchors.leftMargin: 16
-                anchors.rightMargin: 8
+                Layout.fillWidth: true
+                Layout.topMargin: 24
                 spacing: 12
 
-                Label {
-                    text: root.device.name
-                    font.pixelSize: 20
-                    font.bold: true
+                ColumnLayout {
+                    spacing: 2
+                    Label {
+                        text: root.device.name
+                        font.pixelSize: 26
+                        font.weight: Font.DemiBold
+                    }
+                    Label {
+                        text: root.device.deviceId + "  ·  " + root.device.description
+                        color: Theme.textMuted
+                    }
                 }
-                ToolSeparator {}
-                ComboBox {
+                Item {
                     Layout.fillWidth: true
+                }
+                ComboBox {
+                    background: Rectangle {
+                        implicitHeight: 40
+                        radius: 6
+                        color: "transparent"
+                        border.color: Theme.border
+                    }
+                    Layout.preferredWidth: 180
                     model: root.viewNames(MockData.structureVersion)
                     onActivated: i => {
                         if (i > 0) {
@@ -52,116 +108,168 @@ Page {
                         }
                     }
                 }
-            }
-        }
-        SessionBar {
-            Layout.fillWidth: true
-            session: root.session
-            onStopRequested: MockData.stopSession(root.device.deviceId, "Stopped by operator")
-        }
-    }
-
-    ScrollView {
-        anchors.fill: parent
-        anchors.margins: 24
-
-        ColumnLayout {
-            spacing: 6
-
-            Label {
-                text: "Serial number: " + root.device.serial
-            }
-            Label {
-                text: "Description: " + root.device.description
-            }
-            Label {
-                text: "Revision: " + root.device.revision
-            }
-            Label {
-                text: "Sensors:"
-                font.bold: true
-                Layout.topMargin: 12
+                AppButton {
+                    text: "Edit device"
+                    onClicked: editDeviceDialog.open()
+                }
+                AppButton {
+                    text: "▶  Start session"
+                    primary: true
+                    enabled: !root.session
+                    onClicked: startDialog.open()
+                }
             }
 
-            Repeater {
-                model: root.device.sensors
+            SessionBar {
+                Layout.fillWidth: true
+                session: root.session
+                onStopRequested: MockData.stopSession(root.device.deviceId, "Stopped by operator")
+            }
 
-                delegate: ItemDelegate {
-                    id: sensorDelegate
-                    required property int index
-                    required property string sensorId
-                    required property string quantity
-                    required property string unit
-                    required property real minLimit
-                    required property real maxLimit
-                    required property real value
-                    required property string status
+            // KPI(i cerchi grossi che c'erano su dashcode)
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 16
 
-                    Layout.leftMargin: 24
-                    onClicked: root.sensorSelected(index)
+                KpiTile {
+                    Layout.fillWidth: true
+                    title: "Active sensors"
+                    value: root.activeCount
+                    total: root.totalCount
+                    suffix: "online"
+                    ratio: root.ratioOf(root.activeCount, root.totalCount)
+                    accent: Theme.primary
+                }
+                KpiTile {
+                    Layout.fillWidth: true
+                    title: "OK"
+                    value: root.okCount
+                    total: root.activeCount
+                    suffix: "active"
+                    ratio: root.ratioOf(root.okCount, root.activeCount)
+                    accent: Theme.ok
+                }
+                KpiTile {
+                    Layout.fillWidth: true
+                    title: "Warning"
+                    value: root.warningCount
+                    total: root.activeCount
+                    suffix: "active"
+                    ratio: root.ratioOf(root.warningCount, root.activeCount)
+                    accent: Theme.warning
+                    alert: root.warningCount > 0
+                }
+                KpiTile {
+                    Layout.fillWidth: true
+                    title: "Critical"
+                    value: root.criticalCount
+                    total: root.activeCount
+                    suffix: "active"
+                    ratio: root.ratioOf(root.criticalCount, root.activeCount)
+                    accent: Theme.critical
+                    alert: root.criticalCount > 0
+                }
+            }
 
-                    contentItem: RowLayout {
-                        spacing: 8
-                        Rectangle {
-                            Layout.preferredWidth: 10
-                            Layout.preferredHeight: 10
-                            radius: 5
-                            color: MockData.statusColor(sensorDelegate.status)
+            // sensori
+            Card {
+                title: "Sensors"
+                Layout.fillWidth: true
+                headerActions: AppButton {
+                    text: "+  Add sensor"
+                    onClicked: newSensorDialog.open()
+                }
+
+                GridLayout {
+                    id: sensorGrid
+                    Layout.fillWidth: true
+                    columns: Math.max(1, Math.floor(width / 260))
+                    columnSpacing: 16
+                    rowSpacing: 16
+
+                    Repeater {
+                        model: root.device.sensors
+                        delegate: SensorCard {
+                            Layout.fillWidth: true
+                            onClicked: i => root.sensorSelected(i)
                         }
-                        Label {
-                            text: sensorDelegate.sensorId + ":"
-                            font.bold: true
-                        }
-                        Label {
-                            text: MockData.statusLabel(sensorDelegate.status)
-                            color: MockData.statusColor(sensorDelegate.status)
-                            font.bold: true
-                        }
-                        Label {
-                            visible: sensorDelegate.status !== "offline"
-                            text: sensorDelegate.value + " " + sensorDelegate.unit + "  (min " + sensorDelegate.minLimit + " / max " + sensorDelegate.maxLimit + ")"
-                        }
-                        Label {
-                            text: "[" + sensorDelegate.quantity.toUpperCase() + "]"
-                            opacity: 0.7
-                        }
+                    }
+                }
+                Label {
+                    visible: root.device.sensors.count === 0
+                    text: "No sensors configured yet"
+                    color: Theme.textMuted
+                }
+            }
+
+            // informazioni
+            Card {
+                title: "Device information"
+                Layout.fillWidth: true
+                Layout.bottomMargin: 24
+
+                GridLayout {
+                    columns: 2
+                    columnSpacing: 48
+                    rowSpacing: 10
+                    Label {
+                        text: "Device ID"
+                        color: Theme.textMuted
+                    }
+                    Label {
+                        text: root.device.deviceId
+                    }
+                    Label {
+                        text: "Serial number"
+                        color: Theme.textMuted
+                    }
+                    Label {
+                        text: root.device.serial
+                    }
+                    Label {
+                        text: "Description"
+                        color: Theme.textMuted
+                    }
+                    Label {
+                        text: root.device.description
+                    }
+                    Label {
+                        text: "Revision"
+                        color: Theme.textMuted
+                    }
+                    Label {
+                        text: root.device.revision
+                    }
+                    Label {
+                        text: "MQTT topic"
+                        color: Theme.textMuted
+                    }
+                    Label {
+                        text: "aeromonitor/" + root.device.deviceId + "/#"
+                        font.family: "Consolas"
                     }
                 }
             }
         }
     }
 
-    footer: ToolBar {
-        RowLayout {
-            anchors.fill: parent
-            anchors.margins: 4
-
-            Button {
-                text: "Configure new sensor  +"
-                onClicked: newSensorDialog.open()
-            }
-
-            Button {
-                text: "Start Session >"
-                highlighted: true
-                onClicked: startDialog.open()
-                enabled: !root.session
-            }
-
-            Item {
-                Layout.fillWidth: true
-            }
-            Button {
-                text: "Edit device  ✎"
-                onClicked: editDeviceDialog.open()
-            }
-        }
-    }
-
+    // popup e pagine
     StartSessionDialog {
         id: startDialog
         device: root.device
         onSessionRequested: config => MockData.startSession(config)
+    }
+    SensorFormDialog {
+        id: newSensorDialog
+        deviceIndex: root.deviceIndex
+    }
+    DeviceFormDialog {
+        id: editDeviceDialog
+        deviceIndex: root.deviceIndex
+    }
+    Component {
+        id: sensorPage
+        SensorDetail {}
     }
 
     Dialog {
@@ -198,26 +306,14 @@ Page {
 
     Connections {
         target: MockData
+        function onTicked() {
+            root.refreshCounts();
+        }
         function onSessionEnded(session) {
             if (session.config.deviceId !== root.device.deviceId)
                 return;
             resultDialog.sessionResult = session;
             resultDialog.open();
         }
-    }
-
-    Component {
-        id: sensorPage
-        SensorDetail {}
-    }
-
-    SensorFormDialog {
-        id: newSensorDialog
-        deviceIndex: root.deviceIndex
-    }
-
-    DeviceFormDialog {
-        id: editDeviceDialog
-        deviceIndex: root.deviceIndex
     }
 }
