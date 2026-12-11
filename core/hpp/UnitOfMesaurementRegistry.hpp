@@ -6,7 +6,7 @@
 #include<optional>
 #include<mutex>
 
-using unit_of_mesaurement_id_t = std::uint16_t;
+using unit_of_measaurement_id_t = std::uint16_t;
 
 /**
  * 
@@ -29,24 +29,24 @@ using unit_of_mesaurement_id_t = std::uint16_t;
  * 
  */
 
-class UnitOfMesaurementRegistry{
-    std::unordered_map<std::string, unit_of_mesaurement_id_t> toId; ///maps unit to its id
-    std::unordered_map<unit_of_mesaurement_id_t, std::string> toString; ///maps id to its unit
-    unit_of_mesaurement_id_t count = 0; //counts the number of unit recorded, also the id of the next new unit
+class UnitOfMeasaurementRegistry{
+    std::unordered_map<std::string, unit_of_measaurement_id_t> toId; ///maps unit to its id
+    std::unordered_map<unit_of_measaurement_id_t, std::string> toString; ///maps id to its unit
+    unit_of_measaurement_id_t count = 0; //counts the number of unit recorded, also the id of the next new unit
     mutable std::shared_mutex mux;
 
-    UnitOfMesaurementRegistry() = default;
-    ~UnitOfMesaurementRegistry() = default;
-    UnitOfMesaurementRegistry(UnitOfMesaurementRegistry&) = delete;
-    UnitOfMesaurementRegistry& operator=(UnitOfMesaurementRegistry&) = delete;
+    UnitOfMeasaurementRegistry() = default;
+    ~UnitOfMeasaurementRegistry() = default;
+    UnitOfMeasaurementRegistry(UnitOfMeasaurementRegistry&) = delete;
+    UnitOfMeasaurementRegistry& operator=(UnitOfMeasaurementRegistry&) = delete;
 
 public:
-    static UnitOfMesaurementRegistry& getInstance(){
-        static UnitOfMesaurementRegistry instance;
+    static UnitOfMeasaurementRegistry& getInstance(){
+        static UnitOfMeasaurementRegistry instance;
         return instance;
     }
 
-    unit_of_mesaurement_id_t getCount() const;
+    unit_of_measaurement_id_t getCount() const;
 
 
     /**
@@ -56,16 +56,16 @@ public:
      * 
      * @returns the id of the unit passed
      */
-    unit_of_mesaurement_id_t getOrCreateId(const std::string& unit_of_mesaurement);
+    unit_of_measaurement_id_t getOrCreateId(const std::string& unit_of_measaurement);
 
     /**
      * 
      * @brief finds the id of the unit of mesaurement
      * 
-     * @param unit_of_mesaurement the unit of mesaurement to be found
+     * @param unit_of_measaurement the unit of mesaurement to be found
      * 
      * @returns optional containing the id of the unit passed or nullopt if not found
      */
-    std::optional<unit_of_mesaurement_id_t> getId(const std::string& unit_of_mesaurament) const;
+    std::optional<unit_of_measaurement_id_t> getId(const std::string& unit_of_mesaurament) const;
 
 };
