@@ -1,7 +1,8 @@
 cmake_minimum_required(VERSION 3.21)
 
-file(GLOB_RECURSE CORE_RESOURCES
-    cpp/*.cpp
+file(GLOB_RECURSE CORE_SOURCES
+    cpp/models/enum/ParsingError.cpp
+    cpp/singletons/UnitOfMeasaurement.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES})

@@ -20,5 +20,5 @@ struct Payload{
     std::string message_id;
     std::chrono::time_point timestamp;
     V raw_value;
-    unit_of_mesaurement_id_t unit;
+    unit_of_measaurement_id_t unit;
 };
