@@ -5,3 +5,21 @@
 Doxyfile
 /html/*
 /latex/*
+
+# build (qualsiasi livello: build/, app/build/, ...)
+build/
+out/
+
+# file personali di Qt Creator
+*.user
+*.user.*
+CMakeUserPresets.json
+.qtcreator/
+
+# file generati da Qt
+.qmlls.ini
+
+# IDE
+.vs/
+.vscode/
+.idea/
