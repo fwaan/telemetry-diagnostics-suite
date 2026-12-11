@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.21)
 
-file(GLOB_RECURSE CORE_RESOURCES
+file(GLOB_RECURSE CORE_SOURCES
     cpp/*.cpp
 )
 
