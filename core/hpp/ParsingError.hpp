@@ -2,6 +2,7 @@
 #include<string>
 
 /**
+ * @author giam3tta
  * 
  * @namespace
  * @brief encapsulates errors structures and functions

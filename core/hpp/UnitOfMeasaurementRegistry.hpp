@@ -9,6 +9,7 @@
 using unit_of_measaurement_id_t = std::uint16_t;
 
 /**
+ * @author giam3tta
  * 
  * @brief Keeps track dynamically of the units of mesaure in the system
  * 
