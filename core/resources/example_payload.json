@@ -1,0 +1,13 @@
+{
+    "topic": "aeromonitor/device01/telemetry/temperature",
+    "qos": 1,
+    "retained": false,
+    "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "000001",
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "value": 43.0,
+        "unit": "°C"
+    }
+}

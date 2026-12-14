@@ -25,7 +25,7 @@
 template <typename V = double>
 struct Sample{
     SensorKey key; /// Key of the sensor from where the sample arrives
-    std::chrono::time_point timestamp; ///Timestamp of departure from the sensor
-    std::chrono::time_point reception_time; ///Timestamp of arrival to the server
+    std::chrono::system_clock::time_point timestamp; ///Timestamp of departure from the sensor
+    std::chrono::system_clock::time_point reception_time; ///Timestamp of arrival to the server
     V value; ///The data sent from the sample
 };

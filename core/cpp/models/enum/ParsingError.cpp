@@ -51,6 +51,14 @@ ParsingError::ErrorInfo ParsingError::emptyPayload(){
     return ErrorInfo(eValue::EmptyPayload, "Empty Payload: ");
 }
 
+ParsingError::ErrorInfo ParsingError::missingMessageHeaderField(std::string_view value){
+    return ErrorInfo(eValue::MissingMessageHeaderField, "Missing " + std::string(value) + " from header");
+}
+
+ParsingError::ErrorInfo ParsingError::invalidTopic(std::string_view topic){
+    return ParsingError::ErrorInfo(ParsingError::eValue::InvalidTopic, "Illegal topic received: " + std::string(topic));
+}
+
 std::string ParsingError::toString(eValue code){
     switch(code){
         case eValue::InvalidJson: return "InvalidJson";
@@ -62,6 +70,8 @@ std::string ParsingError::toString(eValue code){
         case eValue::DeviceTopicMismatch: return "DeviceTopicMismatch";
         case eValue::SensorTopicMismatch: return "SensorTopicMismatch";
         case eValue::EmptyPayload: return "EmptyPayload";
+        case eValue::MissingMessageHeaderField: return "MissingMessageHeaderField";
+        case eValue::InvalidTopic: return "InvalidTopic";
     }
     return "UnknownParsingError";
 }

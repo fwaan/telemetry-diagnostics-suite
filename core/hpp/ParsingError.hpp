@@ -32,6 +32,8 @@ namespace ParsingError{
         DeviceTopicMismatch, ///Arises if a device is writing on a topic he doesn't own
         SensorTopicMismatch, ///Arises if a sensor is writing on a topic he doesn't own
         EmptyPayload, ///MoreSpecific invalid Json, the payload is empty
+        MissingMessageHeaderField, ///Like Missing Field but for fields in the message encapsulator
+        InvalidTopic, ///The topic domain or structure is invalid
     };
 
 
@@ -163,6 +165,25 @@ namespace ParsingError{
      * @returns ErrorInfo with code EmptyPayload
      */
     ErrorInfo emptyPayload();
+
+    /**
+     * @brief factory method for MissingMessageHeaderField error
+     * 
+     * @param value traces which value was missing from the message encapsulator
+     * 
+     * @returns ErrorInfo with code MissingMessageHeaderField
+     */
+    ErrorInfo missingMessageHeaderField(std::string_view value);
+
+    /**
+     * @brief factory method for InvalidTopic error
+     * 
+     * @param topic the illegal topic
+     * 
+     * @returns ErrorInfo with code InvalidTopic
+     */
+    ErrorInfo invalidTopic(std::string_view topic);
+
 
     /**
      * @brief turns eValue enum to corrispective string
