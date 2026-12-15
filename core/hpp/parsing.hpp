@@ -5,17 +5,6 @@
 #include"ParsingError.hpp"
 #include"UnitOfMeasaurementRegistry.hpp"
 
-using json = nlohmann::json;
-
-#define TOPIC_DOMAIN "aeromonitor/"
-#define TOPIC_DOMAIN_N 12
-
-#define FIELD_DEVICE_ID "device_id"
-#define FIELD_SENSOR_ID "sensor_id"
-#define FIELD_MESSAGE_ID "message_id"
-#define FIELD_SENT_TIMESTAMP "timestamp"
-#define FIELD_VALUE "value"
-#define FIELD_UNIT_OF_MEASUREMENT "unit"
 /**
  * @author giam3tta
  * 
@@ -28,6 +17,19 @@ using json = nlohmann::json;
  * 
  */
 namespace parsing{
+
+    using json = nlohmann::json;
+
+    constexpr char* TOPIC_DOMAIN = "aeromonitor";
+    constexpr char* DATA_SUMDOMAIN = "telemetry";
+    constexpr char*STATUS_SUBDOMAIN = "status";
+
+    constexpr char* FIELD_DEVICE_ID = "device_id";
+    constexpr char* FIELD_SENSOR_ID = "sensor_id";
+    constexpr char* FIELD_MESSAGE_ID = "message_id";
+    constexpr char* FIELD_SENT_TIMESTAMP = "timestamp";
+    constexpr char* FIELD_VALUE = "value";
+    constexpr char* FIELD_UNIT_OF_MEASUREMENT = "unit";
 
     /**
      * @namespace
@@ -52,9 +54,17 @@ namespace parsing{
          */
 
          // REMEBER TO FIX REFERENCE TO SENSOR DB TO GET THE EXPECTED UNIT OF MEASUREMENT
+         // FIX CHECKS DEVICE EXISTS
+         // FIX CHECKS SENSOR EXISTS
         template <typename T>
         std::expected<Payload<T>, ParsingError::ErrorInfo> parse(const std::string& topic, const std::string& raw, const std::string& trace = "");
 
-    };
 
-};
+        /**
+         * @brief Compiler optimization for parse templated to double
+         * @see parse
+         */
+        extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const std::string& topic, const std::string& raw, const std::string& trace);
+    }
+
+}

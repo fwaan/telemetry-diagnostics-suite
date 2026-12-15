@@ -16,7 +16,7 @@
  * UnitOfMeasurementId is 16 bit unsigned integer and it's the id of the specified Unit of Mesaurement
  * according to the @see UnitOfMesaurementRegistry
  */
-template <typename V = double>
+template <typename V>
 struct Payload{
     std::string device_id; ///Id of the device
     std::string sensor_id; ///Id of the sensor

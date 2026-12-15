@@ -36,6 +36,7 @@ namespace ParsingError{
         InvalidTopic, ///The topic domain or structure is invalid
     };
 
+    constexpr std::uint8_t MAX_JSON_PRINT_DBG = 150;
 
     /**
      * 
