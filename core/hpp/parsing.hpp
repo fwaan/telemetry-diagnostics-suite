@@ -20,16 +20,31 @@ namespace parsing{
 
     using json = nlohmann::json;
 
-    constexpr char* TOPIC_DOMAIN = "aeromonitor";
-    constexpr char* DATA_SUMDOMAIN = "telemetry";
-    constexpr char*STATUS_SUBDOMAIN = "status";
+    constexpr std::string_view TOPIC_DOMAIN = "aeromonitor";
+    constexpr std::string_view DATA_SUBDOMAIN = "telemetry";
+    constexpr std::string_view STATUS_SUBDOMAIN = "status";
+    constexpr std::uint8_t DATA_TOPIC_COMPONENTS = 4;
+    constexpr std::uint8_t STATUS_TOPIC_COMPONENT = 3;
 
-    constexpr char* FIELD_DEVICE_ID = "device_id";
-    constexpr char* FIELD_SENSOR_ID = "sensor_id";
-    constexpr char* FIELD_MESSAGE_ID = "message_id";
-    constexpr char* FIELD_SENT_TIMESTAMP = "timestamp";
-    constexpr char* FIELD_VALUE = "value";
-    constexpr char* FIELD_UNIT_OF_MEASUREMENT = "unit";
+    constexpr std::uint8_t DOMAIN_TOPIC_INDEX = 0;
+    constexpr std::uint8_t CHANNEL_TOPIC_INDEX = 2;
+    constexpr std::uint8_t DEVICE_TOPIC_INDEX = 1;
+    constexpr std::uint8_t MEASUREMENT_TOPIC_INDEX = 3;
+
+    constexpr std::string_view FIELD_DEVICE_ID = "device_id";
+    constexpr std::string_view FIELD_SENSOR_ID = "sensor_id";
+    constexpr std::string_view FIELD_MESSAGE_ID = "message_id";
+    constexpr std::string_view FIELD_SENT_TIMESTAMP = "timestamp";
+    constexpr std::string_view FIELD_VALUE = "value";
+    constexpr std::string_view FIELD_UNIT_OF_MEASUREMENT = "unit";
+
+    /// @brief splits a topic into components as string_view
+    /// @details splits a string according to the splitting char '/', assumes topic to be viewable
+    /// @param topic the strig to be tokenized
+    /// @tparam number of subtopic, differs for status and data domain LEGAL VALUES: DATA_TOPIC_COMPONENTS | STATUS_TOPIC_COMPONENTS
+    /// @return optional with array of string views or nullopt if topic is invalid
+    template <std::uint8_t N>
+    constexpr std::optional<std::array<std::string_view, N>> splitTopic(const std::string& topic);
 
     /**
      * @namespace
