@@ -1,0 +1,178 @@
+{
+  "scenario": "03_dati_malformati",
+  "purpose": "Validazione (RF03). Ogni messaggio porta il proprio esito atteso. I codici di errore sono una proposta: adattateli.",
+  "session_config": {
+    "session_id": "S-001",
+    "device_id": "device01",
+    "stale_after_ms": 3000,
+    "min_samples": 5,
+    "outcome_rule": "PASS if no out-of-limit and enough samples; FAIL if any out-of-limit; INCONCLUSIVE if samples < min_samples"
+  },
+  "messages": [
+    {
+      "at_ms": 0,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 1,
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "value": 43.0,
+        "unit": "°C"
+      },
+      "expected": "accepted"
+    }, 
+    {
+      "at_ms": 1000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload_raw": "{\"device_id\": \"device01\", \"sensor_id\": ",
+      "expected": "rejected:invalid_json"
+    },
+    {
+      "at_ms": 2000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 3,
+        "timestamp": "2026-12-10T09:00:03.000Z",
+        "unit": "°C"
+      },
+      "expected": "rejected:missing_field:value"
+    },
+    {
+      "at_ms": 3000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 4,
+        "timestamp": "2026-12-10T09:00:04.000Z",
+        "value": "hot",
+        "unit": "°C"
+      },
+      "expected": "rejected:invalid_type:value"
+    },
+    {
+      "at_ms": 4000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 5,
+        "timestamp": "2026-12-10T09:00:05.000Z",
+        "value": null,
+        "unit": "°C"
+      },
+      "expected": "rejected:invalid_type:value"
+    },
+    {
+      "at_ms": 5000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 6,
+        "timestamp": "2026-12-10T09:00:06.000Z",
+        "value": 43.0,
+        "unit": "°F"
+      },
+      "expected": "rejected:unit_mismatch"
+    },
+    {
+      "at_ms": 6000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor9_temp",
+        "message_id": 7,
+        "timestamp": "2026-12-10T09:00:07.000Z",
+        "value": 43.0,
+        "unit": "°C"
+      },
+      "expected": "rejected:unknown_sensor"
+    },
+    {
+      "at_ms": 7000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 8,
+        "timestamp": "ieri",
+        "value": 43.0,
+        "unit": "°C"
+      },
+      "expected": "rejected:invalid_timestamp"
+    },
+    {
+      "at_ms": 8000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device02",
+        "sensor_id": "motor1_temp",
+        "message_id": 9,
+        "timestamp": "2026-12-10T09:00:09.000Z",
+        "value": 43.0,
+        "unit": "°C"
+      },
+      "expected": "rejected:device_topic_mismatch"
+    },
+    {
+      "at_ms": 9000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": "",
+      "expected": "rejected:empty_payload"
+    },
+    {
+      "at_ms": 10000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 11,
+        "timestamp": "2026-12-10T09:00:10.000Z",
+        "value": 43.5,
+        "unit": "°C"
+      },
+      "expected": "accepted"
+    }
+  ],
+  "expected": {
+    "accepted": 2,
+    "rejected": 9,
+    "rejected_log_entries": 9,
+    "stats": {
+      "motor1_temp": {
+        "count": 2,
+        "min": 43.0,
+        "max": 43.5,
+        "mean": 43.25,
+        "stddev_population": 0.25,
+        "stddev_sample": 0.3536
+      }
+    }
+  }
+}

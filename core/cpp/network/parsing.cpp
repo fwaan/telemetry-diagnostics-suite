@@ -28,9 +28,7 @@ constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(std
 
 
 /**
- * @attention Assumes control over topic domain
- * 
- * @warning Breaks potential char comunication, in that case use std::string
+ * @warning Breaks potential char parametrization, if you need to communicate chars use std::string
  */
 
 template <typename T>
@@ -46,7 +44,7 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
     */
 
     ///Checks if payload is empty
-    if(raw.empty())
+    if(raw.empty() || raw == EMPTY_JSON_STRING_DUMP)
         return std::unexpected(ParsingError::emptyPayload().at(full_trace()).origin(topic));
 
 
@@ -75,7 +73,7 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
     ///Checks if device is legal
     //FIX SHOULD CHECK IF DEVICE EXISTS
     if(tokens.at(DEVICE_TOPIC_INDEX) != it->get_ref<const std::string&>())
-        return std::unexpected(ParsingError::deviceTopicMismatch(tokens.at(DEVICE_TOPIC_INDEX)).at(full_trace()).origin(topic));
+        return std::unexpected(ParsingError::deviceTopicMismatch(it->get_ref<const std::string&>()).at(full_trace()).origin(topic));
     result.device_id = tokens.at(DEVICE_TOPIC_INDEX);
     
     ///Repeats checks on Sensor

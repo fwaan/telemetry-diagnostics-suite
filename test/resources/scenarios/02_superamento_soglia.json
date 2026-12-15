@@ -1,0 +1,188 @@
+{
+  "scenario": "02_superamento_soglia",
+  "purpose": "Verifica soglie. I valori 85.0 sono sul limite: il limite è INCLUSO (violazione solo se > max). Decisione da confermare con il cliente.",
+  "session_config": {
+    "session_id": "S-001",
+    "device_id": "device01",
+    "stale_after_ms": 3000,
+    "min_samples": 5,
+    "outcome_rule": "PASS if no out-of-limit and enough samples; FAIL if any out-of-limit; INCONCLUSIVE if samples < min_samples"
+  },
+  "messages": [
+    {
+      "at_ms": 0,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000001",
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "value": 70.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 1000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000002",
+        "timestamp": "2026-12-10T09:00:01.000Z",
+        "value": 75.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 2000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000003",
+        "timestamp": "2026-12-10T09:00:02.000Z",
+        "value": 80.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 3000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000004",
+        "timestamp": "2026-12-10T09:00:03.000Z",
+        "value": 84.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 4000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000005",
+        "timestamp": "2026-12-10T09:00:04.000Z",
+        "value": 85.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 5000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000006",
+        "timestamp": "2026-12-10T09:00:05.000Z",
+        "value": 86.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 6000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000007",
+        "timestamp": "2026-12-10T09:00:06.000Z",
+        "value": 88.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 7000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000008",
+        "timestamp": "2026-12-10T09:00:07.000Z",
+        "value": 85.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 8000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000009",
+        "timestamp": "2026-12-10T09:00:08.000Z",
+        "value": 82.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 9000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": "device01-m1t-000010",
+        "timestamp": "2026-12-10T09:00:09.000Z",
+        "value": 78.0,
+        "unit": "°C"
+      }
+    }
+  ],
+  "expected": {
+    "accepted": 10,
+    "rejected": 0,
+    "stats": {
+      "motor1_temp": {
+        "count": 10,
+        "min": 70.0,
+        "max": 88.0,
+        "mean": 81.3,
+        "stddev_population": 5.3113,
+        "stddev_sample": 5.5986
+      }
+    },
+    "out_of_limit_count": {
+      "motor1_temp": 2
+    },
+    "events": [
+      {
+        "timestamp": "2026-12-10T09:00:05.000Z",
+        "sensor_id": "motor1_temp",
+        "value": 86.0,
+        "violated": "max",
+        "threshold": 85.0
+      },
+      {
+        "timestamp": "2026-12-10T09:00:06.000Z",
+        "sensor_id": "motor1_temp",
+        "value": 88.0,
+        "violated": "max",
+        "threshold": 85.0
+      }
+    ],
+    "outcome": "FAIL",
+    "note": "Un evento per campione fuori soglia (ipotesi). Alternativa: un evento per 'episodio' continuo: qui ne sarebbe 1."
+  }
+}

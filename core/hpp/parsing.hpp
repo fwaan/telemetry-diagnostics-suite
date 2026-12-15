@@ -41,6 +41,8 @@ namespace parsing{
     constexpr std::string_view FIELD_UNIT_OF_MEASUREMENT = "unit";
     constexpr std::string_view FIELD_TOPIC = "topic";
 
+    constexpr std::string_view EMPTY_JSON_STRING_DUMP = "\"\"";
+
     /// @brief splits a topic into components as string_view
     /// @details splits a string according to the splitting char '/', assumes topic to be viewable
     /// @param topic the strig to be tokenized
@@ -67,6 +69,16 @@ namespace parsing{
          * @param topic the topic on which the message is coming from
          * @param raw the json to be parsed as a string, it is jsonified in the function to avoid delegation of responsibility to the caller
          * @param trace optional trace of the caller for debugging purposes @default = ""
+         * 
+         * BUG: expects proper outside handling of empty json string:
+         * I have encountered a "bug" with the way I have implemented this
+         * if a json parses an empty string "", if you dump that json it becomes "\"\""
+         * making it not idempotent, therefore is important that if the case shall arise
+         * especially with mqtt comunication to pass through layers of json conversions (avoid if possible)
+         * that the strings shall be properly nullyfied @see nlohmann::json::is_null()
+         * 
+         * FIX: added explicit control on "\"\""
+         * @warning "\"\"" is considered empty string
          * 
          * @returns a std::expected with a valid payload if everything was correct, otherwise an error with details on what happened @see ParsingError
          */
