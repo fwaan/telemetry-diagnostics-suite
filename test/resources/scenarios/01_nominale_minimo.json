@@ -1,0 +1,172 @@
+{
+  "scenario": "01_nominale_minimo",
+  "purpose": "Walking skeleton: un sensore, tutti i dati validi. Verifica parsing, accodamento, statistiche, esito PASS.",
+  "session_config": {
+    "session_id": "S-001",
+    "device_id": "device01",
+    "stale_after_ms": 3000,
+    "min_samples": 5,
+    "outcome_rule": "PASS if no out-of-limit and enough samples; FAIL if any out-of-limit; INCONCLUSIVE if samples < min_samples"
+  },
+  "messages": [
+    {
+      "at_ms": 0,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 1,
+        "timestamp": "2026-12-10T09:00:00.000Z",
+        "value": 40.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 1000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 2,
+        "timestamp": "2026-12-10T09:00:01.000Z",
+        "value": 40.5,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 2000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 3,
+        "timestamp": "2026-12-10T09:00:02.000Z",
+        "value": 41.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 3000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 4,
+        "timestamp": "2026-12-10T09:00:03.000Z",
+        "value": 41.5,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 4000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 5,
+        "timestamp": "2026-12-10T09:00:04.000Z",
+        "value": 42.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 5000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 6,
+        "timestamp": "2026-12-10T09:00:05.000Z",
+        "value": 42.5,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 6000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 7,
+        "timestamp": "2026-12-10T09:00:06.000Z",
+        "value": 43.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 7000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 8,
+        "timestamp": "2026-12-10T09:00:07.000Z",
+        "value": 43.5,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 8000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 9,
+        "timestamp": "2026-12-10T09:00:08.000Z",
+        "value": 44.0,
+        "unit": "°C"
+      }
+    },
+    {
+      "at_ms": 9000,
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "qos": 1,
+      "retained": false,
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 10,
+        "timestamp": "2026-12-10T09:00:09.000Z",
+        "value": 44.5,
+        "unit": "°C"
+      }
+    }
+  ],
+  "expected": {
+    "accepted": 10,
+    "rejected": 0,
+    "stats": {
+      "motor1_temp": {
+        "count": 10,
+        "min": 40.0,
+        "max": 44.5,
+        "mean": 42.25,
+        "stddev_population": 1.4361,
+        "stddev_sample": 1.5138
+      }
+    },
+    "out_of_limit_count": {
+      "motor1_temp": 0
+    },
+    "events": [],
+    "outcome": "PASS"
+  }
+}

@@ -31,12 +31,15 @@ namespace parsing{
     constexpr std::uint8_t DEVICE_TOPIC_INDEX = 1;
     constexpr std::uint8_t MEASUREMENT_TOPIC_INDEX = 3;
 
+    constexpr std::string TIME_FORMAT = "%FT%T%Z";
+
     constexpr std::string_view FIELD_DEVICE_ID = "device_id";
     constexpr std::string_view FIELD_SENSOR_ID = "sensor_id";
     constexpr std::string_view FIELD_MESSAGE_ID = "message_id";
     constexpr std::string_view FIELD_SENT_TIMESTAMP = "timestamp";
     constexpr std::string_view FIELD_VALUE = "value";
     constexpr std::string_view FIELD_UNIT_OF_MEASUREMENT = "unit";
+    constexpr std::string_view FIELD_TOPIC = "topic";
 
     /// @brief splits a topic into components as string_view
     /// @details splits a string according to the splitting char '/', assumes topic to be viewable
@@ -44,7 +47,7 @@ namespace parsing{
     /// @tparam number of subtopic, differs for status and data domain LEGAL VALUES: DATA_TOPIC_COMPONENTS | STATUS_TOPIC_COMPONENTS
     /// @return optional with array of string views or nullopt if topic is invalid
     template <std::uint8_t N>
-    constexpr std::optional<std::array<std::string_view, N>> splitTopic(const std::string& topic);
+    constexpr std::optional<std::array<std::string_view, N>> splitTopic(std::string_view topic);
 
     /**
      * @namespace

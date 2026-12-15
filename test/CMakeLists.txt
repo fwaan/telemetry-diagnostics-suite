@@ -32,5 +32,10 @@ target_link_libraries(core_tests
         GTest::gmock
 )
 
+target_compile_definitions(core_tests PRIVATE
+    TEST_RESOURCES_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources"
+    TEST_SCENARIOS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/resources/scenarios"
+)
+
 include(GoogleTest)
 gtest_discover_tests(core_tests)

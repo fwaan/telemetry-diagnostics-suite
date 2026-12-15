@@ -2,13 +2,13 @@
 
 
 template <std::uint8_t N>
-constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(const std::string& topic){
+constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(std::string_view topic){
     
     std::array<std::string_view, N> tokens{};
-    std::uint8_t start = 0;
+    std::size_t start = 0;
 
     for(std::uint8_t i = 0; i < N-1; i++){
-        std::uint8_t pos = topic.find('/', start);
+        std::size_t pos = topic.find('/', start);
         ///Invalid if less than N segments
         if(pos == std::string_view::npos)
             return std::nullopt;
@@ -113,12 +113,12 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
     std::istringstream iss{it->get<std::string>()};
     std::chrono::system_clock::time_point sent_time;
 
-    iss >> std::chrono::parse("%FT%T%Z", sent_time);
+    iss >> std::chrono::parse(TIME_FORMAT, sent_time);
     if(iss.fail() || iss.peek() != std::istringstream::traits_type::eof())
         return std::unexpected(ParsingError::invalidTimeStamp(it->get_ref<const std::string&>()).at(full_trace()).origin(topic).msg("Invalid format in timestamp"));
 
     ///Checks wether timestamp is valid
-    if(sent_time <= std::chrono::system_clock::now())
+    if(sent_time >= std::chrono::system_clock::now())
         return std::unexpected(ParsingError::invalidTimeStamp(it->get_ref<const std::string&>()).at(full_trace()).origin(topic).msg("Illegal time stamp, sent before arrival"));
 
     result.timestamp = std::move(sent_time);
