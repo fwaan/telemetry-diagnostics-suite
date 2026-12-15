@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "analysis/AnalysisStrategy.hpp"
+#include "AnalysisStrategy.hpp"
 #include "TestHelpers.hpp"
 
 using namespace analysis;

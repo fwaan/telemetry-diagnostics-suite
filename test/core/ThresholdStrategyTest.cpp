@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "analysis/ThresholdStrategy.hpp"
+#include "ThresholdStrategy.hpp"
 
 using namespace analysis;
 

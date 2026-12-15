@@ -1,6 +1,6 @@
 #include <gtest/gtest.h>
-#include "analysis/StrategyFactory.hpp"
-#include "analysis/TestSession.hpp"
+#include "StrategyFactory.hpp"
+#include "TestSession.hpp"
 #include "TestHelpers.hpp"
 
 using namespace analysis;

@@ -4,12 +4,12 @@
 #include<thread>
 #include<vector>
 #include<barrier>
-#include"UnitOfMeasaurementRegistry.hpp"
+#include"UnitOfMeasurementRegistry.hpp"
 
 using ::testing::Each;
 using ::testing::Eq;
 TEST(UnitMTest, idForSameUnitShouldBeTheSame){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     std::string unit("°C");
     auto id1 = ref.getOrCreateId(unit);
     auto id2 = ref.getId(unit);
@@ -20,7 +20,7 @@ TEST(UnitMTest, idForSameUnitShouldBeTheSame){
 }
 
 TEST(UnitMTest, idForDifferentUnitsShouldBeDifferent){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     std::string unit1("°C");
     std::string unit2("°F");
     auto id1 = ref.getOrCreateId(unit1);
@@ -30,7 +30,7 @@ TEST(UnitMTest, idForDifferentUnitsShouldBeDifferent){
 }
 
 TEST(UnitMTest, idShouldGiveOriginalStringBack){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     std::string unit("J");
     auto id = ref.getOrCreateId(unit);
     auto test_value = ref.getUnit(id);
@@ -40,9 +40,9 @@ TEST(UnitMTest, idShouldGiveOriginalStringBack){
 }
 
 TEST(UnitMTest, unknownUnitShouldNotBeFound){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     std::string unit("J");
-    unit_of_measaurement_id_t id = 0;
+    unit_of_measurement_id_t id = 0;
 
     auto test_id = ref.getId(unit);
     auto test_unit = ref.getUnit(id);
@@ -52,12 +52,12 @@ TEST(UnitMTest, unknownUnitShouldNotBeFound){
 }
 
 TEST(UnitMTest, concurrentGetOrCreateSameUnitReturnsSameId){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     constexpr uint8_t numThreads = 16;
     const std::string unit = "concurrent_test_kelvin";
 
     const auto initialCount = ref.getCount();
-    std::vector<unit_of_measaurement_id_t> results(numThreads);
+    std::vector<unit_of_measurement_id_t> results(numThreads);
     std::vector<std::thread> threads;
     threads.reserve(numThreads);
 
@@ -76,7 +76,7 @@ TEST(UnitMTest, concurrentGetOrCreateSameUnitReturnsSameId){
 }
 
 TEST(UnitMTest, concurrentReadsAndWritesMantainConsistency){
-    auto& ref = UnitOfMeasaurementRegistry::getInstance();
+    auto& ref = UnitOfMeasurementRegistry::getInstance();
     constexpr uint8_t numWriters = 8;
     constexpr uint8_t numReaders = 8;
     constexpr uint8_t unitsPerWriter = 50;

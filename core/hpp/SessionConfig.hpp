@@ -25,7 +25,7 @@ namespace analysis {
         double max = 0.0;
         ThresholdKind threshold = ThresholdKind::Margin;
         double threshold_param = 0.10;
-        std::vector<AnalysisKind> analyses{AnalysisKind:MinMax, AnalysisKind::MeanStdDev};
+        std::vector<AnalysisKind> analyses{AnalysisKind::MinMax, AnalysisKind::MeanStdDev};
     };
 
     struct AbortLimits {
@@ -49,4 +49,4 @@ namespace analysis {
         std::uint64_t min_samples = 10;
         double max_out_ratio = 0.05;
     };
-}
+}

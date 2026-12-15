@@ -14,4 +14,4 @@ struct AnalysisResult {
     std::optional<double> mean;
     std::optional<double> median;
     std::optional<std::vector<double>> peaks;
-}
+};

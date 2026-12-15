@@ -21,7 +21,7 @@ namespace analysis {
     SensorState Hysteresis::evaluate(double value, double min, double max) {
         const double b = (max - min) * band_;
         if (!out_ && (value < min || value > max))
-            out = true;
+            out_ = true;
         else if (out_ && value > min + b && value < max - b)
             out_ = false;
         return out_ ? SensorState::Critical : SensorState::Ok;
@@ -30,4 +30,4 @@ namespace analysis {
     void Hysteresis::reset() {
         out_ = false;
     }
-}
+}

@@ -3,7 +3,7 @@
 #include<nlohmann/json.hpp>
 #include"Payload.hpp"
 #include"ParsingError.hpp"
-#include"UnitOfMeasaurementRegistry.hpp"
+#include"UnitOfMeasurementRegistry.hpp"
 
 /**
  * @author giam3tta

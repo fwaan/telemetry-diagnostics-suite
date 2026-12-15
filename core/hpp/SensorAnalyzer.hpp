@@ -41,10 +41,10 @@ namespace analysis{
         SensorKey key_;
         double min_;
         double max_;
-        SensorState state_ = SensorState::Offlne;
+        SensorState state_ = SensorState::Offline;
         double last_value_ = 0.0;
         std::optional<TimePoint> last_arrival_;
         std::unique_ptr<ThresholdStrategy> threshold_;
         std::vector<std::unique_ptr<AnalysisStrategy>> strategies_;
     };
-}
+}

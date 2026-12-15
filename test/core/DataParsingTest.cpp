@@ -37,7 +37,7 @@ protected:
         ASSERT_TRUE(!iss.fail() && iss.peek() == std::istringstream::traits_type::eof());
         ASSERT_TRUE(payload.timestamp == sent_time);
         EXPECT_EQ(payload.raw_value, pl[parsing::FIELD_VALUE].get<double>());
-        auto id = UnitOfMeasaurementRegistry::getInstance().getId("°C");
+        auto id = UnitOfMeasurementRegistry::getInstance().getId("°C");
         ASSERT_TRUE(id.has_value());
         EXPECT_EQ(payload.unit, id.value());
     }
@@ -66,7 +66,7 @@ TEST_F(DataParsingTest, BasicFileParsing){
 
 TEST_F(DataParsingTest, BasicTimeParsing){
     using namespace std::chrono;
-    UnitOfMeasaurementRegistry::getInstance().getOrCreateId("°C");
+    UnitOfMeasurementRegistry::getInstance().getOrCreateId("°C");
     const nlohmann::json all = load_scenario(one);
     const nlohmann::json messages = extractMessages(all);
     const nlohmann::json m = messages[0];
@@ -82,7 +82,7 @@ TEST_F(DataParsingTest, BasicTimeParsing){
 }
 
 TEST_F(DataParsingTest, AllPacketsShouldBeAcceptedAndAllPayloadsShouldCoincide){
-    UnitOfMeasaurementRegistry::getInstance().getOrCreateId("°C");
+    UnitOfMeasurementRegistry::getInstance().getOrCreateId("°C");
     const nlohmann::json all = load_scenario(one);
     const nlohmann::json messages = extractMessages(all);
     std::uint64_t valid = 0;

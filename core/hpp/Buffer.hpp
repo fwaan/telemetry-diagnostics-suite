@@ -17,4 +17,4 @@ class Buffer {
 
     virtual void close() = 0;
 
-}
+};

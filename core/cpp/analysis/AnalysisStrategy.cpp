@@ -109,6 +109,6 @@ namespace analysis {
 
     void PeakDetector::reset() {
         stats_.reset();
-        stats_.clear();
+        peaks_.clear();
     }
-}
+}

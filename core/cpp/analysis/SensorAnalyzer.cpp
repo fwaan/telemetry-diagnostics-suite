@@ -10,13 +10,13 @@ namespace analysis {
         last_arrival_ = sample.reception_time;
 
         for (auto& s : strategies_)
-            s->add(sample):
+            s->add(sample);
 
-        changeState(threshold -> evaluate(sample.value, min, max), sample.reception_time, events);
+        changeState(threshold_->evaluate(sample.value, min_, max_), sample.reception_time, events);
         return state_;
     }
 
-    void SensorAnalyzer::checkTimeout(TimePoint now, std::chrono:.milliseconds staleAfter, std::chrono::milliseconds offlineAfter, std::vector<Event> & events) {
+    void SensorAnalyzer::checkTimeout(TimePoint now, std::chrono::milliseconds staleAfter, std::chrono::milliseconds offlineAfter, std::vector<Event> & events) {
         if (!last_arrival_ || state_ == SensorState::Offline)
             return;
         const auto silence = now - *last_arrival_;
@@ -35,7 +35,7 @@ namespace analysis {
             return;
         
         Event e;
-        e.type = EventTyp::StateChanged;
+        e.type = EventType::StateChanged;
         e.key = key_;
         e.from = state_;
         e.to = next;
@@ -60,4 +60,4 @@ namespace analysis {
             s->reset();
         threshold_->reset();
     }
-}
+}

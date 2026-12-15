@@ -34,7 +34,7 @@ namespace analysis {
 
         private:
         std::chrono::seconds max_;
-    }:
+    };
 
     class PacketCount final : public TerminationCriterion {
         public:
@@ -117,14 +117,14 @@ namespace analysis {
         
         const SessionConfig& config() const { return config_; }
         const std::vector<SensorKey>& sensors() const { return sensors_; }
-        TimePoint startedAt() const { return stated_at_; }
+        TimePoint startedAt() const { return started_at_; }
         std::uint64_t packets() const { return packets_; }
         std::uint64_t samples() const { return samples_; }
         std::uint64_t outOfLimits() const { return out_of_limits_; }
         std::uint64_t packetsOf(const SensorKey& key) const;
         TimePoint lastPacketOf(const SensorKey& key) const;
         TimePoint lastDevicePacket() const { return last_device_packet_; }
-        std::optinal<double> lastValueOf(const SensorKey& key) const;
+        std::optional<double> lastValueOf(const SensorKey& key) const;
         const std::string& stopReason() const { return stop_reason_; }
 
         private:
@@ -156,4 +156,4 @@ namespace analysis {
         std::uint64_t samples = 0;
         std::uint64_t out_of_limits = 0;
     };
-}
+}

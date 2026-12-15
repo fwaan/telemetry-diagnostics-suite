@@ -1,5 +1,5 @@
 #include <gtest/gtest.h>
-#include "analysis/SensorAnalyzer.hpp"
+#include "SensorAnalyzer.hpp"
 #include "TestHelpers.hpp"
 
 using namespace analysis;

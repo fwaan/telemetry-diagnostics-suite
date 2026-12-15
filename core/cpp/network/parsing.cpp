@@ -169,7 +169,7 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
         return std::unexpected(ParsingError::invalidType(FIELD_UNIT_OF_MEASUREMENT, "string", it->type_name()).at(full_trace()).origin(topic));
 
     //COULD IMPLEMENT: CHECK IF UNIT IS VALID FOR MEASUREMENT
-    auto registry_check = UnitOfMeasaurementRegistry::getInstance().getId(it->get<std::string>());
+    auto registry_check = UnitOfMeasurementRegistry::getInstance().getId(it->get<std::string>());
     if(!registry_check.has_value())
         return std::unexpected(ParsingError::unitMismatch(it->get_ref<const std::string&>(), "FIX ME").at(full_trace()).origin(topic).msg("[TO DEV]:FIX THE EXPECTED"));
     

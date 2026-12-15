@@ -1,8 +1,8 @@
 #include <gtest/gtest.h>
 #include <atomic>
 #include <thread>
-#include "analysis/Analysis.hpp"
-#include "analysis/Reader.hpp"
+#include "Analysis.hpp"
+#include "Reader.hpp"
 #include "TestHelpers.hpp"
 
 using namespace analysis;

@@ -114,8 +114,8 @@ namespace ParsingError{
     /**
      * @brief factory method for UnitMismatch error
      * 
-     * @param expected the expected unit of mesaurement
-     * @param actual the actual unit of mesaurement
+     * @param expected the expected unit of measurement
+     * @param actual the actual unit of measurement
      * 
      * @returns ErrorInfo with code UnitMismatch
      */

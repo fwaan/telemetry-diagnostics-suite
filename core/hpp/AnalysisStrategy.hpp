@@ -1,4 +1,5 @@
 #pragma once
+#include <chrono>
 #include <cstdint>
 #include <vector>
 #include "AnalysisResult.hpp"
@@ -11,6 +12,7 @@ namespace analysis {
      */
     
     class AnalysisStrategy{
+        public:
         virtual ~AnalysisStrategy() = default;
         virtual void add(const Sample<double>& sample) = 0;
         virtual AnalysisResult analysis() const = 0;
@@ -34,6 +36,11 @@ namespace analysis {
         void add(const Sample<double>& sample) override;
         AnalysisResult analysis() const override;
         void reset() override;
+
+        void add(double value);
+        std::uint64_t count() const { return n_; }
+        double mean() const { return mean_; }
+        double stdDev() const;
 
         private:
         std::uint64_t n_ = 0;
@@ -61,8 +68,8 @@ namespace analysis {
 
         private:
         double k_;
-        std::uint64_t warmup;
+        std::uint64_t warmup_;
         MeanStdDev stats_;
         std::vector<double> peaks_;
     };
-}
+}
