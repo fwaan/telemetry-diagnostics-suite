@@ -22,6 +22,7 @@ add_executable(core_tests
     core/InitializationTest.cpp
     core/ParsingErrorTest.cpp
     core/UnitOfMeasaurementTest.cpp
+    core/DataParsingTest.cpp
 )
 
 target_link_libraries(core_tests
