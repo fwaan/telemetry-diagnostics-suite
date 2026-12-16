@@ -79,7 +79,7 @@ TEST(AnalysisTest, DeviceOfflineSetsSensorsOffline) {
     DeviceStatus st;
     st.device_id = "D";
     st.timestamp = t0();
-    st.s = false;
+    st.s = device_status::OFFLINE;
     a.update(st);
 
     EXPECT_FALSE(a.isDeviceOnline("D"));
@@ -102,7 +102,7 @@ TEST(ReaderTest, ConsumesBufferUntilClosed) {
     DeviceStatus st;
     st.device_id = "D";
     st.timestamp = t0();
-    st.s = false;
+    st.s = device_status::OFFLINE;
     queue.try_push(st);
 
     for (int i = 0; i < 100 && events.load() < 3; ++i)

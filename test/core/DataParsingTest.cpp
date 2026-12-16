@@ -108,7 +108,7 @@ TEST_F(DataParsingTest, AllPacketsShouldBeAcceptedAndAllPayloadsShouldCoincide){
 }
 
 TEST_F(DataParsingTest, ParallelParsingShouldBeThreadSafeAndMatchPayloads){
-    UnitOfMeasaurementRegistry::getInstance().getOrCreateId("°C");
+    UnitOfMeasurementRegistry::getInstance().getOrCreateId("°C");
     const nlohmann::json all = load_scenario(one);
     const nlohmann::json messages = extractMessages(all);
 
@@ -176,7 +176,7 @@ TEST_F(DataParsingTest, ParallelParsingShouldBeThreadSafeAndMatchPayloads){
 }
 
 TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
-    UnitOfMeasaurementRegistry::getInstance().getOrCreateId("°C");
+    UnitOfMeasurementRegistry::getInstance().getOrCreateId("°C");
     const nlohmann::json all = load_scenario(three);
     const nlohmann::json messages = extractMessages(all);
     const std::string trace = "In test function [AllErrorCodesShouldBeCoherentlyCalled]";

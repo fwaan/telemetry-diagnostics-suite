@@ -1,0 +1,73 @@
+{
+  "description": "Mixed valid and malformed status packets",
+  "expected": {
+    "accepted": 2,
+    "rejected": 7
+  },
+  "messages": [
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": ""
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": "{broken_json:"
+    },
+    {
+      "topic": "aeromonitor/device01/status/extra_segment",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/telemetry",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device99",
+        "status": "online",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "ONLINE",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "offline",
+        "timestamp": "2099-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:20:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device02/status",
+      "payload": {
+        "device_id": "device02",
+        "status": "offline",
+        "timestamp": "2026-12-10T09:25:00.000Z"
+      }
+    }
+  ]
+}

@@ -63,7 +63,7 @@ namespace analysis {
     bool Analysis::isDeviceOnline(const std::string& deviceId) const {
         std::lock_guard lock(mux_);
         const auto it = device_online_.find(deviceId);
-        return it != device_online_.end() && it->second;
+        return it != device_online_.end() && toBool(it->second);
     }
 
     void Analysis::tick(TimePoint now) {

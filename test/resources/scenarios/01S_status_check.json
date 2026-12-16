@@ -1,0 +1,42 @@
+{
+  "description": "Nominal status messages check",
+  "expected": {
+    "accepted": 4,
+    "online": 3,
+    "offline": 1
+  },
+  "messages": [
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device02/status",
+      "payload": {
+        "device_id": "device02",
+        "status": "offline",
+        "timestamp": "2026-12-10T09:05:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:10:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device03/status",
+      "payload": {
+        "device_id": "device03",
+        "status": "online",
+        "timestamp": "2026-12-10T09:15:30.500Z"
+      }
+    }
+  ]
+}

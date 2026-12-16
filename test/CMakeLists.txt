@@ -28,6 +28,7 @@ add_executable(core_tests
     core/SensorAnalyzerTest.cpp
     core/TestSessionTest.cpp
     core/AnalysisTest.cpp
+    core/StatusParsing.cpp
 )
 
 target_link_libraries(core_tests
