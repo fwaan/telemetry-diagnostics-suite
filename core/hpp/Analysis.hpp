@@ -76,7 +76,7 @@ namespace analysis {
         // sensors map to be shared between analysis and network
         std::unordered_map<SensorKey, SensorAnalyzer> analyzers_;
         std::unordered_map<std::string, TestSession> sessions_;
-        std::unordered_map<std::string, bool> device_online_;
+        std::unordered_map<std::string, device_status> device_online_;
         std::vector<SessionResult> finished_;
         EventListener listener_;
     };

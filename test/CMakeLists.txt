@@ -29,6 +29,8 @@ add_executable(core_tests
     core/TestSessionTest.cpp
     core/AnalysisTest.cpp
     core/ScenarioAnalysisTest.cpp
+    core/StatusParsing.cpp
+    MongoRepositoryTest.cpp
 )
 
 target_link_libraries(core_tests

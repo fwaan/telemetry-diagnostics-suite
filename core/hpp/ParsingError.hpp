@@ -35,6 +35,7 @@ namespace ParsingError{
         EmptyPayload, ///MoreSpecific invalid Json, the payload is empty
         MissingMessageHeaderField, ///Like Missing Field but for fields in the message encapsulator
         InvalidTopic, ///The topic domain or structure is invalid
+        InvalidStatus, ///Invalid value of status for deviceStatus packages
     };
 
     constexpr std::uint8_t MAX_JSON_PRINT_DBG = 150;
@@ -186,6 +187,14 @@ namespace ParsingError{
      */
     ErrorInfo invalidTopic(std::string_view topic);
 
+    /**
+     * @brief factory method for InvalidStatus error
+     * 
+     * @param status the illegal status
+     * 
+     * @returns ErrorInfo with code InvalidStatus
+     */
+    ErrorInfo invalidStatus(std::string_view status);
 
     /**
      * @brief turns eValue enum to corrispective string

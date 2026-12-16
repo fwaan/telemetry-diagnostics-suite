@@ -4,6 +4,7 @@
 #include"Payload.hpp"
 #include"ParsingError.hpp"
 #include"UnitOfMeasurementRegistry.hpp"
+#include"DeviceStatus.hpp"
 
 /**
  * @author giam3tta
@@ -24,7 +25,7 @@ namespace parsing{
     constexpr std::string_view DATA_SUBDOMAIN = "telemetry";
     constexpr std::string_view STATUS_SUBDOMAIN = "status";
     constexpr std::uint8_t DATA_TOPIC_COMPONENTS = 4;
-    constexpr std::uint8_t STATUS_TOPIC_COMPONENT = 3;
+    constexpr std::uint8_t STATUS_TOPIC_COMPONENTS = 3;
 
     constexpr std::uint8_t DOMAIN_TOPIC_INDEX = 0;
     constexpr std::uint8_t CHANNEL_TOPIC_INDEX = 2;
@@ -40,6 +41,7 @@ namespace parsing{
     constexpr std::string_view FIELD_VALUE = "value";
     constexpr std::string_view FIELD_UNIT_OF_MEASUREMENT = "unit";
     constexpr std::string_view FIELD_TOPIC = "topic";
+    constexpr std::string_view FIELD_STATUS = "status";
 
     constexpr std::string_view EMPTY_JSON_STRING_DUMP = "\"\"";
 
@@ -95,6 +97,32 @@ namespace parsing{
          * @see parse
          */
         extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const std::string& topic, const std::string& raw, const std::string& trace);
+    }
+
+    /**
+     * @namespace
+     * 
+     * @brief sub-namespace specific for reading status from messages
+     * 
+     * @details contains subroutines relative to the @see ParsingError for @see DeviceStatus
+     * main method parse
+     */
+    namespace status{
+
+        /**
+         * @brief parse json for a @see DeviceStatus
+         * 
+         * @details checks the validity of the message against the standard @see resources/example_status.json
+         * 
+         * built upon and with same cosiderations as @see telemetry::status
+         * @warning "\"\"" is considered empty string
+         * 
+         * @returns a std::expected with valid DeviceStatus if everything , otherwise an error with details on what happened @see ParsingError
+         */
+
+         //TO UNDERSTAND: Does the status of the device have to reflect the status of its sensors?
+        std::expected<DeviceStatus, ParsingError::ErrorInfo> parse(const std::string& topic, const std::string& raw, const std::string& trace = "");
+
     }
 
 }

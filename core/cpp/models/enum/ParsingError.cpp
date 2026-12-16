@@ -59,6 +59,10 @@ ParsingError::ErrorInfo ParsingError::invalidTopic(std::string_view topic){
     return ParsingError::ErrorInfo(ParsingError::eValue::InvalidTopic, "Illegal topic received: " + std::string(topic));
 }
 
+ParsingError::ErrorInfo ParsingError::invalidStatus(std::string_view status){
+    return ParsingError::ErrorInfo(ParsingError::eValue::InvalidStatus, "Illegal status reveived: " + std::string(status));
+}
+
 std::string ParsingError::toString(eValue code){
     switch(code){
         case eValue::InvalidJson: return "InvalidJson";
