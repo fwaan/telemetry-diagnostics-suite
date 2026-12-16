@@ -1,5 +1,5 @@
 #pragma once
-#include"UnitOfMeasaurementRegistry.hpp"
+#include"UnitOfMeasurementRegistry.hpp"
 #include<chrono>
 
 /**
@@ -13,8 +13,8 @@
  * parametric over value for value can be a struct of itself (gyroscope)
  * default to be intended: double
  *
- * UnitOfMeasurementId is 16 bit unsigned integer and it's the id of the specified Unit of Mesaurement
- * according to the @see UnitOfMesaurementRegistry
+ * UnitOfMeasurementId is 16 bit unsigned integer and it's the id of the specified Unit of Measurement
+ * according to the @see UnitOfMeasurementRegistry
  */
 template <typename V>
 struct Payload{
@@ -23,5 +23,5 @@ struct Payload{
     std::uint64_t message_id; ///sequence count of the message in the sequence, used to detect double messages in QoS 1 and missed packages in QoS 0. Overflow is allowed.
     std::chrono::system_clock::time_point timestamp; ///timestamp from the sensor pov
     V raw_value; ///the data sent by the sensor
-    unit_of_measaurement_id_t unit; ///The unit of mesaure
+    unit_of_measurement_id_t unit; ///The unit of measure
 };

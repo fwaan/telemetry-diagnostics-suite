@@ -21,8 +21,13 @@ FetchContent_MakeAvailable(googletest)
 add_executable(core_tests
     core/InitializationTest.cpp
     core/ParsingErrorTest.cpp
-    core/UnitOfMeasaurementTest.cpp
+    core/UnitOfMeasurementTest.cpp
     core/DataParsingTest.cpp
+    core/AnalysisStrategyTest.cpp
+    core/ThresholdStrategyTest.cpp
+    core/SensorAnalyzerTest.cpp
+    core/TestSessionTest.cpp
+    core/AnalysisTest.cpp
 )
 
 target_link_libraries(core_tests
