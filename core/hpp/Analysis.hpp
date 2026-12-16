@@ -30,15 +30,14 @@ namespace analysis {
 
         struct SensorSnapshot {
             SensorKey key;
-            SensorState state = SensorState::Offline;
+            SensorState state = SensorState::Stale;
             double value = 0.0;
             double min = 0.0;
             double max = 0.0;
             std::optional<TimePoint> last_arrival;
         };
 
-        explicit Analysis(std::chrono::milliseconds staleAfter = std::chrono::seconds(3),
-                        std::chrono::milliseconds offlineAfter = std::chrono::seconds(10));
+        explicit Analysis(std::chrono::milliseconds staleAfter = std::chrono::seconds(3));
 
         void setEventListener(EventListener listener);
 
@@ -48,11 +47,11 @@ namespace analysis {
         /// new Buffer sample
         void process(const Sample<double>& sample);
 
-        /// online/offline devices (retained values): if the device goes offline, all its sensors go OFFLINE
+        /// online/offline devices (retained values): if the device goes offline, all its sensors go STALE
         void update(const DeviceStatus& status);
         bool isDeviceOnline(const std::string& deviceId) const;
 
-        /// to call every second: STALE/OFFLINE and time based criteria
+        /// to call every second: STALE and time based criteria
         void tick(TimePoint now);
 
         bool startSession(const SessionConfig& config, TimePoint now);
@@ -73,8 +72,8 @@ namespace analysis {
 
         mutable std::mutex mux_;
         std::chrono::milliseconds stale_after_;
-        std::chrono::milliseconds offline_after_;
         StrategyFactory factory_;
+        // sensors map to be shared between analysis and network
         std::unordered_map<SensorKey, SensorAnalyzer> analyzers_;
         std::unordered_map<std::string, TestSession> sessions_;
         std::unordered_map<std::string, bool> device_online_;

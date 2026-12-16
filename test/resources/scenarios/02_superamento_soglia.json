@@ -17,7 +17,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000001",
+        "message_id": 1,
         "timestamp": "2026-12-10T09:00:00.000Z",
         "value": 70.0,
         "unit": "°C"
@@ -31,7 +31,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000002",
+        "message_id": 2,
         "timestamp": "2026-12-10T09:00:01.000Z",
         "value": 75.0,
         "unit": "°C"
@@ -45,7 +45,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000003",
+        "message_id": 3,
         "timestamp": "2026-12-10T09:00:02.000Z",
         "value": 80.0,
         "unit": "°C"
@@ -59,7 +59,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000004",
+        "message_id": 4,
         "timestamp": "2026-12-10T09:00:03.000Z",
         "value": 84.0,
         "unit": "°C"
@@ -73,7 +73,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000005",
+        "message_id": 5,
         "timestamp": "2026-12-10T09:00:04.000Z",
         "value": 85.0,
         "unit": "°C"
@@ -87,7 +87,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000006",
+        "message_id": 6,
         "timestamp": "2026-12-10T09:00:05.000Z",
         "value": 86.0,
         "unit": "°C"
@@ -101,7 +101,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000007",
+        "message_id": 7,
         "timestamp": "2026-12-10T09:00:06.000Z",
         "value": 88.0,
         "unit": "°C"
@@ -115,7 +115,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000008",
+        "message_id": 8,
         "timestamp": "2026-12-10T09:00:07.000Z",
         "value": 85.0,
         "unit": "°C"
@@ -129,7 +129,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000009",
+        "message_id": 9,
         "timestamp": "2026-12-10T09:00:08.000Z",
         "value": 82.0,
         "unit": "°C"
@@ -143,7 +143,7 @@
       "payload": {
         "device_id": "device01",
         "sensor_id": "motor1_temp",
-        "message_id": "device01-m1t-000010",
+        "message_id": 10,
         "timestamp": "2026-12-10T09:00:09.000Z",
         "value": 78.0,
         "unit": "°C"

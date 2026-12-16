@@ -16,18 +16,16 @@ namespace analysis {
         return state_;
     }
 
-    void SensorAnalyzer::checkTimeout(TimePoint now, std::chrono::milliseconds staleAfter, std::chrono::milliseconds offlineAfter, std::vector<Event> & events) {
-        if (!last_arrival_ || state_ == SensorState::Offline)
+    void SensorAnalyzer::checkTimeout(TimePoint now, std::chrono::milliseconds staleAfter, std::vector<Event> & events) {
+        if (!last_arrival_ || state_ == SensorState::Stale)
             return;
         const auto silence = now - *last_arrival_;
-        if (silence > offlineAfter)
-            changeState(SensorState::Offline, now, events);
-        else if (silence > staleAfter && state_ != SensorState::Stale)
+        if (silence > staleAfter)
             changeState(SensorState::Stale, now, events);
     }
 
-    void SensorAnalyzer::setOffline(TimePoint at, std::vector<Event>& events) {
-        changeState(SensorState::Offline, at, events);
+    void SensorAnalyzer::setStale(TimePoint at, std::vector<Event>& events) {
+        changeState(SensorState::Stale, at, events);
     }
 
     void SensorAnalyzer::changeState(SensorState next, TimePoint at, std::vector<Event>& events) {
@@ -60,4 +58,4 @@ namespace analysis {
             s->reset();
         threshold_->reset();
     }
-}
+}
