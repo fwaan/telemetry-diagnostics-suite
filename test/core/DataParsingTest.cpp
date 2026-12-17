@@ -230,7 +230,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     topic = parseTopic(m);
     res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
     ASSERT_FALSE(res.has_value());
-    EXPECT_EQ(res.error().error_code, ParsingError::eValue::UnitMismatch);
+    EXPECT_EQ(res.error().error_code, ParsingError::eValue::UnknownUnit);
     ASSERT_TRUE(res.error().message.contains("°F"));
     //TO FIX expected
     invalid += 1;

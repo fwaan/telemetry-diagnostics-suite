@@ -31,6 +31,10 @@ ParsingError::ErrorInfo ParsingError::unitMismatch(std::string_view actual, std:
     return ErrorInfo(eValue::UnitMismatch, "Unit Mismatch, expected: " + std::string(expected) + ", but got: " + std::string(actual) + " ");
 }
 
+ParsingError::ErrorInfo ParsingError::unknownUnit(std::string_view unit){
+    return ErrorInfo(eValue::UnknownSensor, "Unknown unit: " + std::string(unit) + " ");
+}
+
 ParsingError::ErrorInfo ParsingError::unknownSensor(std::string_view sensor){
     return ErrorInfo(eValue::UnknownSensor, "Request from unknown sensor: " + std::string(sensor) + " ");
 }
@@ -78,4 +82,14 @@ std::string ParsingError::toString(eValue code){
         case eValue::InvalidTopic: return "InvalidTopic";
     }
     return "UnknownParsingError";
+}
+
+inline std::string ParsingError::makeTrace(std::string_view context, std::string_view fn_name){
+    std::string out;
+    out.reserve(context.size() + 5 + fn_name.size());
+    out.append(context);
+    out.append(" in ");
+    out.append(fn_name);
+    out.append(" ");
+    return out;
 }
