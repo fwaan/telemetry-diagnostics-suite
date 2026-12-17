@@ -8,6 +8,7 @@
  * 
  * @brief variant type for samples and statuses to be sent in the bridge buffer
  * 
+ * @tparam data type for sample
  * @see Sample
  * @see DeviceStatus
  * 
@@ -15,5 +16,5 @@
  * 
  */
 
-template <typename T = double>
+template <typename T>
 using SampleVariant = std::variant<Sample<T>, DeviceStatus>;

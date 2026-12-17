@@ -5,6 +5,7 @@
 #include"ParsingError.hpp"
 #include"UnitOfMeasurementRegistry.hpp"
 #include"DeviceStatus.hpp"
+#include"DecodedMessage.hpp"
 
 /**
  * @author giam3tta
@@ -21,7 +22,7 @@ namespace parsing{
 
     using json = nlohmann::json;
 
-    constexpr std::string_view TOPIC_DOMAIN = "aeromonitor";
+    constexpr std::string_view TOPIC_DOMAIN = "aeromonitor/";
     constexpr std::string_view DATA_SUBDOMAIN = "telemetry";
     constexpr std::string_view STATUS_SUBDOMAIN = "status";
     constexpr std::uint8_t DATA_TOPIC_COMPONENTS = 4;
@@ -50,8 +51,23 @@ namespace parsing{
     /// @param topic the strig to be tokenized
     /// @tparam number of subtopic, differs for status and data domain LEGAL VALUES: DATA_TOPIC_COMPONENTS | STATUS_TOPIC_COMPONENTS
     /// @return optional with array of string views or nullopt if topic is invalid
+    /// @deprecated
+    /// @see parsing::splitAndValidateTopic
     template <std::uint8_t N>
     constexpr std::optional<std::array<std::string_view, N>> splitTopic(std::string_view topic);
+
+    /** 
+     * @brief splits a topic into components whilst checking wether its valid and it follows the convention defined in the consts above
+     * @details splits the topic, checks if every field is correct and the lenght of the topic, it also read the channel and puts the flag to true if its data
+     *
+     * @param topic the topic to be splitted and validated as a string
+     * @param tokens the array of tokens of size @see DATA_TOPIC_COMPONENTS
+     * @param is_data the flag for data @convention true: data, false: state
+     * @param trace the trace for debugging @default = ""
+     * 
+     * @returns std::optional of std::unexpected -> nothing if no error, unexpected ready to be thrown over if error occoured
+     */
+    std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidateTopic(const std::string& topic, std::array<std::string_view, DATA_TOPIC_COMPONENTS>& tokens, bool& is_data, const std::string& trace = "");
 
     /**
      * @namespace
@@ -68,35 +84,28 @@ namespace parsing{
          * 
          * @details checks the validity of the json against the expected standard @see resources/example_payload.json
          * 
-         * @param topic the topic on which the message is coming from
-         * @param raw the json to be parsed as a string, it is jsonified in the function to avoid delegation of responsibility to the caller
+         * @param source the json to be checked
+         * @param device_from_topic name of the device channel for device legality test
          * @param trace optional trace of the caller for debugging purposes @default = ""
          * 
-         * BUG: expects proper outside handling of empty json string:
-         * I have encountered a "bug" with the way I have implemented this
-         * if a json parses an empty string "", if you dump that json it becomes "\"\""
-         * making it not idempotent, therefore is important that if the case shall arise
-         * especially with mqtt comunication to pass through layers of json conversions (avoid if possible)
-         * that the strings shall be properly nullyfied @see nlohmann::json::is_null()
+         * @tparam value of the type red by the sensor
          * 
-         * FIX: added explicit control on "\"\""
-         * @warning "\"\"" is considered empty string
+         * @warning call to now() may produce phantom discards: TO TEST
          * 
          * @returns a std::expected with a valid payload if everything was correct, otherwise an error with details on what happened @see ParsingError
-         */
+        */
 
-         // REMEBER TO FIX REFERENCE TO SENSOR DB TO GET THE EXPECTED UNIT OF MEASUREMENT
          // FIX CHECKS DEVICE EXISTS
          // FIX CHECKS SENSOR EXISTS
         template <typename T>
-        std::expected<Payload<T>, ParsingError::ErrorInfo> parse(const std::string& topic, const std::string& raw, const std::string& trace = "");
+        std::expected<Payload<T>, ParsingError::ErrorInfo> parse(const json& source, const std::string& device_from_topic, const std::string& trace = "");
 
 
         /**
          * @brief Compiler optimization for parse templated to double
          * @see parse
          */
-        extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const std::string& topic, const std::string& raw, const std::string& trace);
+        extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const json& source, const std::string& device_from_topic, const std::string& trace);
     }
 
     /**
@@ -115,14 +124,32 @@ namespace parsing{
          * @details checks the validity of the message against the standard @see resources/example_status.json
          * 
          * built upon and with same cosiderations as @see telemetry::status
-         * @warning "\"\"" is considered empty string
+         * 
+         * @param source the json to be checked
+         * @param device_from_topic name of the device channel for device legality test
+         * @param trace optional trace of the caller for debugging purposes @default = ""
          * 
          * @returns a std::expected with valid DeviceStatus if everything , otherwise an error with details on what happened @see ParsingError
          */
 
          //TO UNDERSTAND: Does the status of the device have to reflect the status of its sensors?
-        std::expected<DeviceStatus, ParsingError::ErrorInfo> parse(const std::string& topic, const std::string& raw, const std::string& trace = "");
+        std::expected<DeviceStatus, ParsingError::ErrorInfo> parse(const json& source, const std::string& device_from_topic, const std::string& trace = "");
 
     }
+
+    /**
+     * 
+     * BUG: expects proper outside handling of empty json string:
+     * I have encountered a "bug" with the way I have implemented this
+     * if a json parses an empty string "", if you dump that json it becomes "\"\""
+     * making it not idempotent, therefore is important that if the case shall arise
+     * especially with mqtt comunication to pass through layers of json conversions (avoid if possible)
+     * that the strings shall be properly nullyfied @see nlohmann::json::is_null()
+     * 
+     * FIX: added explicit control on "\"\""
+     * @warning "\"\"" is considered empty string
+     */
+    template <typename T>
+    std::expected<DecodedMessage<T>, ParsingError::ErrorInfo> decode(const std::string& topic, const std::string& raw, const std::string trace = "");
 
 }

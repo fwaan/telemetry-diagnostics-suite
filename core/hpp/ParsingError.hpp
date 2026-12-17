@@ -28,6 +28,7 @@ namespace ParsingError{
         MissingField, ///Arises when a field is missing from the payload
         InvalidType, ///Arises when a type mismatch occours within an expected value in @see Payload and the actual payload
         UnitMismatch, ///Arises when the unit does not match with the declared unit from the sensor
+        UnknownUnit, ///Arises when the unit is not found
         UnknownSensor, ///Arises when sensor id is not known
         InvalidTimeStamp, ///Arises when the type or format of the timestamp red from the payload is not recognized
         DeviceTopicMismatch, ///Arises if a device is writing on a topic he doesn't own
@@ -123,6 +124,15 @@ namespace ParsingError{
     ErrorInfo unitMismatch(std::string_view actual, std::string_view expected);
 
     /**
+     * @brief factory method for UnknownUnit error
+     * 
+     * @param unit name of the unrecognized unit
+     * 
+     * @returns ErrorInfo with code UnknownUnit
+     */
+    ErrorInfo unknownUnit(std::string_view unit);
+
+    /**
      * @brief factory method for UnknownSensor error
      * 
      * @param sensor name of the unrecognized sensor
@@ -204,4 +214,17 @@ namespace ParsingError{
      * @returns string representation for eValue type
      */
     std::string toString(eValue code);
+
+    /**
+     * @brief builds trace fast and on demand to maximize resources
+     * 
+     * @details thoudth to be used with @see ErrorInfo::at()
+     * 
+     * @param context the previous context
+     * @param fn_name the calling function
+     * 
+     * @returns std::string of the full trace
+     */
+    inline std::string makeTrace(std::string_view context, std::string_view fn_name);
+
 };

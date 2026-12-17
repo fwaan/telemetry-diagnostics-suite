@@ -107,6 +107,7 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/MongoConnection.hpp
     hpp/MongoSampleRepository.hpp
     hpp/MongoEventRepository.hpp
+    hpp/DecodedMessage.hpp
 )
 
 target_include_directories(core_lib PUBLIC
