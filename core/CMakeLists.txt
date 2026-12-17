@@ -35,6 +35,36 @@ if(NOT nlohmann_json_FOUND)
     FetchContent_MakeAvailable(json)
 endif()
 
+# mongoc-1.0: usa quello installato, se manca lo scarica
+# mongoc-1.0: usa quello installato, se manca lo scarica
+find_package(mongoc-1.0 QUIET)
+if(mongoc-1.0_FOUND)
+    set(AEROMONITOR_MONGOC_TARGET mongo::mongoc_static)
+else()
+    message(STATUS "MongoDB C driver non trovato: lo scarico con FetchContent")
+    set(ENABLE_TESTS OFF CACHE BOOL "" FORCE)
+    set(ENABLE_EXAMPLES OFF CACHE BOOL "" FORCE)
+    set(ENABLE_STATIC ON CACHE STRING "" FORCE)
+    set(ENABLE_SHM_COUNTERS OFF CACHE STRING "" FORCE)
+    set(ENABLE_SASL OFF CACHE STRING "" FORCE)
+    set(ENABLE_SNAPPY OFF CACHE STRING "" FORCE)
+    set(ENABLE_ZSTD OFF CACHE STRING "" FORCE)
+    set(ENABLE_MONGODB_AWS_AUTH OFF CACHE STRING "" FORCE)
+    set(ENABLE_UNINSTALL OFF CACHE BOOL "" FORCE)
+    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D__USE_MINGW_ANSI_STDIO=1")
+    FetchContent_Declare(
+        mongo-c-driver
+        URL https://github.com/mongodb/mongo-c-driver/releases/download/1.30.6/mongo-c-driver-1.30.6.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP ON
+    )
+    # the driver registers its own tests in CTest: disable them only for the driver
+    set(AEROMONITOR_SAVED_BUILD_TESTING ${BUILD_TESTING})
+    set(BUILD_TESTING OFF)
+    FetchContent_MakeAvailable(mongo-c-driver)
+    set(BUILD_TESTING ${AEROMONITOR_SAVED_BUILD_TESTING})
+    set(AEROMONITOR_MONGOC_TARGET mongoc_static)
+endif()
+
 find_package(Threads REQUIRED)
 
 file(GLOB_RECURSE CORE_SOURCES
@@ -48,6 +78,9 @@ file(GLOB_RECURSE CORE_SOURCES
     cpp/analysis/StrategyFactory.cpp
     cpp/analysis/Analysis.cpp
     cpp/analysis/Reader.cpp
+    cpp/repository/MongoConnection.cpp
+    cpp/repository/MongoSampleRepository.cpp
+    cpp/repository/MongoEventRepository.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}
@@ -69,6 +102,11 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/StrategyFactory.hpp
     hpp/Analysis.hpp
     hpp/Reader.hpp
+    hpp/SampleRepository.hpp
+    hpp/EventRepository.hpp
+    hpp/MongoConnection.hpp
+    hpp/MongoSampleRepository.hpp
+    hpp/MongoEventRepository.hpp
     hpp/DecodedMessage.hpp
 )
 
@@ -83,5 +121,6 @@ target_include_directories(core_lib PRIVATE
 target_link_libraries(core_lib PUBLIC
     ${AEROMONITOR_BOOST_TARGET}
     nlohmann_json::nlohmann_json
+    ${AEROMONITOR_MONGOC_TARGET}
     Threads::Threads
 )

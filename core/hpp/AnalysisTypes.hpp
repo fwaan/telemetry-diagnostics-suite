@@ -12,7 +12,6 @@ namespace analysis {
         Ok,
         Warning,
         Critical,
-        Offline,
         Stale
     };
 
@@ -35,8 +34,8 @@ namespace analysis {
     struct Event {
         EventType type = EventType::StateChanged;
         SensorKey key;
-        SensorState from = SensorState::Offline;
-        SensorState to = SensorState::Offline;
+        SensorState from = SensorState::Stale;
+        SensorState to = SensorState::Stale;
         double value = 0.0;
         TimePoint at;
         std::string message;
@@ -48,7 +47,6 @@ namespace analysis {
             case SensorState::Ok: return "OK";
             case SensorState::Warning: return "WARNING";
             case SensorState::Critical: return "CRITICAL";
-            case SensorState::Offline: return "OFFLINE";
             case SensorState::Stale: return "STALE";
         }
         return "?";

@@ -21,9 +21,9 @@ namespace analysis{
 
         SensorState process(const Sample<double>& sample, std::vector<Event>& events);
 
-        void checkTimeout(TimePoint now, std::chrono::milliseconds staleAfter, std::chrono::milliseconds offlineAfter, std::vector<Event>& events);
+        void checkTimeout(TimePoint now, std::chrono::milliseconds staleAfter, std::vector<Event>& events);
 
-        void setOffline(TimePoint at, std::vector<Event>& events);
+        void setStale(TimePoint at, std::vector<Event>& events);
 
         std::vector<AnalysisResult> results() const;
         void reset();
@@ -41,10 +41,10 @@ namespace analysis{
         SensorKey key_;
         double min_;
         double max_;
-        SensorState state_ = SensorState::Offline;
+        SensorState state_ = SensorState::Stale;
         double last_value_ = 0.0;
         std::optional<TimePoint> last_arrival_;
         std::unique_ptr<ThresholdStrategy> threshold_;
         std::vector<std::unique_ptr<AnalysisStrategy>> strategies_;
     };
-}
+}

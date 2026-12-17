@@ -4,8 +4,8 @@
 
 namespace analysis {
 
-    Analysis::Analysis(std::chrono::milliseconds staleAfter, std::chrono::milliseconds offlineAfter)
-        : stale_after_(staleAfter), offline_after_(offlineAfter) {}
+    Analysis::Analysis(std::chrono::milliseconds staleAfter)
+        : stale_after_(staleAfter) {}
 
     void Analysis::setEventListener(EventListener listener) {
         std::lock_guard lock(mux_);
@@ -54,7 +54,7 @@ namespace analysis {
             if (!status.s) {
                 for (auto& [key, analyzer] : analyzers_)
                     if (key.device_id == status.device_id)
-                        analyzer.setOffline(status.timestamp, events);
+                        analyzer.setStale(status.timestamp, events);
             }
         }
         emit(events);
@@ -71,7 +71,7 @@ namespace analysis {
         {
             std::lock_guard lock(mux_);
             for (auto& [key, analyzer] : analyzers_)
-                analyzer.checkTimeout(now, stale_after_, offline_after_, events);
+                analyzer.checkTimeout(now, stale_after_, events);
 
             std::vector<std::string> ended;
             for (auto& [deviceId, session] : sessions_)

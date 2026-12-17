@@ -19,7 +19,7 @@ TEST(SensorAnalyzerTest, EventOnlyWhenStateChanges) {
     auto a = makeAnalyzer();
     std::vector<Event> events;
 
-    a.process(sample("D", "S", 5.0), events);    // OFFLINE -> OK
+    a.process(sample("D", "S", 5.0), events);    // STALE -> OK
     a.process(sample("D", "S", 6.0), events);    // resta OK
     a.process(sample("D", "S", 12.0), events);   // OK -> CRITICAL
     a.process(sample("D", "S", 13.0), events);   // resta CRITICAL
@@ -31,19 +31,19 @@ TEST(SensorAnalyzerTest, EventOnlyWhenStateChanges) {
     EXPECT_DOUBLE_EQ(events[1].value, 12.0);
 }
 
-TEST(SensorAnalyzerTest, StaleThenOffline) {
+TEST(SensorAnalyzerTest, StaysStaleWithoutData) {
     auto a = makeAnalyzer();
     std::vector<Event> events;
     a.process(sample("D", "S", 5.0, t0()), events);
     events.clear();
 
-    a.checkTimeout(t0() + 2s, 3s, 10s, events);
+    a.checkTimeout(t0() + 2s, 3s, events);
     EXPECT_EQ(a.state(), SensorState::Ok);
-    a.checkTimeout(t0() + 4s, 3s, 10s, events);
+    a.checkTimeout(t0() + 4s, 3s, events);
     EXPECT_EQ(a.state(), SensorState::Stale);
-    a.checkTimeout(t0() + 11s, 3s, 10s, events);
-    EXPECT_EQ(a.state(), SensorState::Offline);
-    EXPECT_EQ(events.size(), 2u);
+    a.checkTimeout(t0() + 11s, 3s, events);
+    EXPECT_EQ(a.state(), SensorState::Stale);
+    EXPECT_EQ(events.size(), 1u);
 }
 
 TEST(SensorAnalyzerTest, ResultsFromStrategies) {

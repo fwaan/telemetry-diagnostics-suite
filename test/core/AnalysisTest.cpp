@@ -71,7 +71,7 @@ TEST(AnalysisTest, ManualStop) {
     EXPECT_EQ(r->outcome, Outcome::Inconclusive);   // nessun campione
 }
 
-TEST(AnalysisTest, DeviceOfflineSetsSensorsOffline) {
+TEST(AnalysisTest, DeviceOfflineSetsSensorsStale) {
     Analysis a;
     a.configureSensor(sensor("A"));
     a.process(sample("D", "A", 5.0));
@@ -84,7 +84,7 @@ TEST(AnalysisTest, DeviceOfflineSetsSensorsOffline) {
 
     EXPECT_FALSE(a.isDeviceOnline("D"));
     ASSERT_EQ(a.snapshot().size(), 1u);
-    EXPECT_EQ(a.snapshot()[0].state, SensorState::Offline);
+    EXPECT_EQ(a.snapshot()[0].state, SensorState::Stale);
 }
 
 TEST(ReaderTest, ConsumesBufferUntilClosed) {
@@ -109,7 +109,7 @@ TEST(ReaderTest, ConsumesBufferUntilClosed) {
         std::this_thread::sleep_for(10ms);
     reader.stop();
 
-    EXPECT_EQ(events.load(), 3);                    // OK, CRITICAL, OFFLINE
+    EXPECT_EQ(events.load(), 3);                    // OK, CRITICAL, STALE
     EXPECT_EQ(reader.takeSamples().size(), 2u);     // solo i Sample, non i DeviceStatus
     EXPECT_FALSE(queue.try_push(sample("D", "A", 1.0)));   // buffer chiuso
 }
