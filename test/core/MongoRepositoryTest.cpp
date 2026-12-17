@@ -5,7 +5,7 @@
 
 namespace {
     // separate database, so the tests do not dirty the real data
-    constexpr const char* kUri = "mongodb://localhost:27017/?serverSelectionTimeoutMS=2000";
+    constexpr const char* kUri = "mongodb://127.0.0.1:27017/?serverSelectionTimeoutMS=2000";
     constexpr const char* kDb = "aeromonitor_test";
 
     int64_t countDocuments(MongoConnection& conn, const char* collection) {
