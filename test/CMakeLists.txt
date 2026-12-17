@@ -30,7 +30,7 @@ add_executable(core_tests
     core/AnalysisTest.cpp
     core/ScenarioAnalysisTest.cpp
     core/StatusParsing.cpp
-    MongoRepositoryTest.cpp
+    core/MongoRepositoryTest.cpp
 )
 
 target_link_libraries(core_tests

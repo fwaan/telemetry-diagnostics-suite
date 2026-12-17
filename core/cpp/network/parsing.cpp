@@ -2,7 +2,7 @@
 
 
 template <std::uint8_t N>
-constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(std::string_view topic){
+constexpr std::optional<std::array<std::string_view, N>> parsing::splitAndValidateTopic(std::string_view topic){
     
     std::array<std::string_view, N> tokens{};
     std::size_t start = 0;
@@ -25,7 +25,7 @@ constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(std
     return tokens;
 }
 
-std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidateTopic(const std::string& topic, std::array<std::string_view, DATA_TOPIC_COMPONENTS>& tokens, bool& is_data, const std::string& trace){
+std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidateTopic(std::string_view topic, std::array<std::string_view, DATA_TOPIC_COMPONENTS>& tokens, bool& is_data, std::string_view trace){
     if(!topic.starts_with(TOPIC_DOMAIN))
         return std::unexpected(ParsingError::invalidTopic(topic).at(ParsingError::makeTrace(trace, "parsing::splitAndValidateTopic")).origin(topic).msg("Wrong domain"));
     tokens[DOMAIN_TOPIC_INDEX] = TOPIC_DOMAIN;
@@ -65,7 +65,7 @@ std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidat
  */
 
 template <typename T>
-std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(const json& source, const std::string& device_from_topic, const std::string& trace){
+std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(const json& source, std::string_view device_from_topic, std::string_view trace){
     ///Lambda to avoid string concatenation when data is valid
     Payload<T> result;
     
@@ -81,7 +81,7 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
     ///Checks if FIELD_DEVICE_ID is present, if types match and if topic matchs
     auto it = source.find(FIELD_DEVICE_ID);
     if(it == source.end())
-        return std::unexpected(ParsingError::missingField(FIELD_DEVICE_ID).at(ParsingError::makeTrace(trace, "parsing::telemetry::parse"));
+        return std::unexpected(ParsingError::missingField(FIELD_DEVICE_ID).at(ParsingError::makeTrace(trace, "parsing::telemetry::parse")));
     if(!it->is_string())
         return std::unexpected(ParsingError::invalidType(FIELD_DEVICE_ID, "string", it->type_name()).at(ParsingError::makeTrace(trace, "parsing::telemetry::parse")));
     
@@ -191,12 +191,12 @@ std::expected<Payload<T>, ParsingError::ErrorInfo> parsing::telemetry::parse(con
     return result;
 }
 
-template std::expected<Payload<double>, ParsingError::ErrorInfo> parsing::telemetry::parse<double>(const json& source, const std::string& device_from_topic, const std::string& trace);
+template std::expected<Payload<double>, ParsingError::ErrorInfo> parsing::telemetry::parse<double>(const json& source, std::string_view device_from_topic, std::string_view trace);
 
 /// @attention only valid states @see device_status. CASE SENSITIVE
 /// ASSUMES: string raw to be not empty
 /// ASSUMES: source is valid json
-std::expected<DeviceStatus, ParsingError::ErrorInfo> parsing::status::parse(const json& source, const std::string& device_from_topic, const std::string& trace){
+std::expected<DeviceStatus, ParsingError::ErrorInfo> parsing::status::parse(const json& source, std::string_view device_from_topic, std::string_view trace){
     DeviceStatus result;
 
     ///CHECK RAW EMPTY -> MOVED ABOVE
@@ -252,7 +252,7 @@ std::expected<DeviceStatus, ParsingError::ErrorInfo> parsing::status::parse(cons
 }
 
 template <typename T>
-std::expected<DecodedMessage<T>, ParsingError::ErrorInfo> parsing::decode(const std::string& topic, const std::string& raw, const std::string& trace){
+std::expected<DecodedMessage<T>, ParsingError::ErrorInfo> parsing::decode(std::string_view topic, std::string_view raw, std::string_view trace){
     DecodedMessage<T> result;
     std::array<std::string_view, DATA_TOPIC_COMPONENTS> tokens{};    
     bool is_data;

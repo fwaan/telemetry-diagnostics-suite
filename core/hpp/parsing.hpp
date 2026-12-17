@@ -67,7 +67,7 @@ namespace parsing{
      * 
      * @returns std::optional of std::unexpected -> nothing if no error, unexpected ready to be thrown over if error occoured
      */
-    std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidateTopic(const std::string& topic, std::array<std::string_view, DATA_TOPIC_COMPONENTS>& tokens, bool& is_data, const std::string& trace = "");
+    std::optional<std::unexpected<ParsingError::ErrorInfo>> splitAndValidateTopic(std::string_view topic, std::array<std::string_view, DATA_TOPIC_COMPONENTS>& tokens, bool& is_data, std::string_view trace = "");
 
     /**
      * @namespace
@@ -98,14 +98,14 @@ namespace parsing{
          // FIX CHECKS DEVICE EXISTS
          // FIX CHECKS SENSOR EXISTS
         template <typename T>
-        std::expected<Payload<T>, ParsingError::ErrorInfo> parse(const json& source, const std::string& device_from_topic, const std::string& trace = "");
+        std::expected<Payload<T>, ParsingError::ErrorInfo> parse(const json& source, std::string_view device_from_topic, std::string_view trace = "");
 
 
         /**
          * @brief Compiler optimization for parse templated to double
          * @see parse
          */
-        extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const json& source, const std::string& device_from_topic, const std::string& trace);
+        extern template std::expected<Payload<double>, ParsingError::ErrorInfo> parse<double>(const json& source, std::string_view device_from_topic, std::string_view trace);
     }
 
     /**
@@ -133,7 +133,7 @@ namespace parsing{
          */
 
          //TO UNDERSTAND: Does the status of the device have to reflect the status of its sensors?
-        std::expected<DeviceStatus, ParsingError::ErrorInfo> parse(const json& source, const std::string& device_from_topic, const std::string& trace = "");
+        std::expected<DeviceStatus, ParsingError::ErrorInfo> parse(const json& source, std::string_view device_from_topic, std::string_view trace = "");
 
     }
 
@@ -150,6 +150,6 @@ namespace parsing{
      * @warning "\"\"" is considered empty string
      */
     template <typename T>
-    std::expected<DecodedMessage<T>, ParsingError::ErrorInfo> decode(const std::string& topic, const std::string& raw, const std::string trace = "");
+    std::expected<DecodedMessage<T>, ParsingError::ErrorInfo> decode(std::string_view topic, std::string_view raw, const std::string trace = "");
 
 }

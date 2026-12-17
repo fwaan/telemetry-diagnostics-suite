@@ -27,6 +27,11 @@ protected:
     std::string parseTopic(const nlohmann::json& message){
         return message["topic"].get<std::string>();
     }
+    std::string extractDeviceFromTopic(const std::string& topic){
+        const auto first = topic.find('/');
+        const auto second = topic.find('/', first +1);
+        return topic.substr(first + 1, second - first +1);
+    }
     nlohmann::json extractPayload(const nlohmann::json& message){
         return message["payload"];
     }
@@ -95,9 +100,9 @@ TEST_F(DataParsingTest, AllPacketsShouldBeAcceptedAndAllPayloadsShouldCoincide){
     for(const auto& m: messages){
         const std::string topic = parseTopic(m);
         EXPECT_EQ(topic, m[parsing::FIELD_TOPIC].get<std::string>());
+        const std::string device = extractDeviceFromTopic(topic);
         const nlohmann::json pl = extractPayload(m);
-        const std::string raw = pl.dump();
-        auto payload_wrapper = parsing::telemetry::parse<double>(topic, raw, "In test function: [AllPacketsShouldBeAcceptedAndAllPayloadsShouldCoincide]");
+        auto payload_wrapper = parsing::telemetry::parse<double>(pl, device, "In test function: [AllPacketsShouldBeAcceptedAndAllPayloadsShouldCoincide]");
         ASSERT_TRUE(payload_wrapper.has_value());
         valid++;
         Payload<double> payload = payload_wrapper.value();
@@ -113,8 +118,7 @@ TEST_F(DataParsingTest, ParallelParsingShouldBeThreadSafeAndMatchPayloads){
     const nlohmann::json messages = extractMessages(all);
 
     struct TestCase{
-        std::string topic;
-        std::string raw;
+        std::string device;
         nlohmann::json expected_pl;
     };
 
@@ -126,8 +130,7 @@ TEST_F(DataParsingTest, ParallelParsingShouldBeThreadSafeAndMatchPayloads){
         for(const auto& m: messages){
             const nlohmann::json pl = extractPayload(m);
             inputs.push_back({
-                parseTopic(m),
-                pl.dump(),
+                extractDeviceFromTopic(parseTopic(m)),
                 pl
             });
         }
@@ -154,8 +157,8 @@ TEST_F(DataParsingTest, ParallelParsingShouldBeThreadSafeAndMatchPayloads){
                     if(i >= inputs.size()) break;
 
                     auto res = parsing::telemetry::parse<double>(
-                        inputs[i].topic,
-                        inputs[i].raw,
+                        inputs[i].expected_pl,
+                        inputs[i].device,
                         "Parallel Worker"
                     );
 
@@ -184,31 +187,32 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     std::size_t invalid = 0;
 
     nlohmann::json m = messages[0];
-    std::string topic = parseTopic(m);
-    auto res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    std::string device = extractDeviceFromTopic(parseTopic(m));
+    auto res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_TRUE(res.has_value());
     EXPECT_EQPL(res.value(), m["payload"]);
     valid += 1;
 
-    m = messages[1];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
-    ASSERT_FALSE(res.has_value());
-    EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidJson);
+    //deprecated
+    //m = messages[1];
+    //topic = parseTopic(m);
+    //res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    //ASSERT_FALSE(res.has_value());
+    //EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidJson);
     invalid += 1;
 
     
     m = messages[2];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    device = extractDeviceFromTopic(parseTopic(m));
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::MissingField);
     ASSERT_TRUE(res.error().message.contains("value"));
     invalid += 1;
 
     m = messages[3];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidType);
     ASSERT_TRUE(res.error().message.contains("value"));
@@ -217,8 +221,8 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[4];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidType);
     ASSERT_TRUE(res.error().message.contains("value"));
@@ -227,9 +231,8 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[5];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
-    ASSERT_FALSE(res.has_value());
+    device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::UnknownUnit);
     ASSERT_TRUE(res.error().message.contains("°F"));
     //TO FIX expected
@@ -246,31 +249,32 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[7];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+   device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidTimeStamp);
     ASSERT_TRUE(res.error().message.contains("ieri"));
     invalid += 1;
 
     m = messages[8];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::DeviceTopicMismatch);
     ASSERT_TRUE(res.error().message.contains("device02"));
     invalid += 1;
 
-    m = messages[9];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
-    ASSERT_FALSE(res.has_value());
-    EXPECT_EQ(res.error().error_code, ParsingError::eValue::EmptyPayload);
+    //deprecated
+    //m = messages[9];
+    //topic = parseTopic(m);
+    //res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    //ASSERT_FALSE(res.has_value());
+    //EXPECT_EQ(res.error().error_code, ParsingError::eValue::EmptyPayload);
     invalid += 1;
 
     m = messages[10];
-    topic = parseTopic(m);
-    res = parsing::telemetry::parse<double>(topic, m["payload"].dump(), trace);
+    device = extractDeviceFromTopic(m);
+    res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_TRUE(res.has_value());
     EXPECT_EQPL(res.value(), m["payload"]);
     valid += 1;

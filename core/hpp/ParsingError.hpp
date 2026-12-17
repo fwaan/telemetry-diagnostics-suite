@@ -225,6 +225,6 @@ namespace ParsingError{
      * 
      * @returns std::string of the full trace
      */
-    inline std::string makeTrace(std::string_view context, std::string_view fn_name);
+    std::string makeTrace(std::string_view context, std::string_view fn_name);
 
 };

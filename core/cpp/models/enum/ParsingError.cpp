@@ -84,7 +84,7 @@ std::string ParsingError::toString(eValue code){
     return "UnknownParsingError";
 }
 
-inline std::string ParsingError::makeTrace(std::string_view context, std::string_view fn_name){
+std::string ParsingError::makeTrace(std::string_view context, std::string_view fn_name){
     std::string out;
     out.reserve(context.size() + 5 + fn_name.size());
     out.append(context);
