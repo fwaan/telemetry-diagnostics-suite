@@ -32,6 +32,11 @@ protected:
     std::string parseTopic(const nlohmann::json& message) {
         return message["topic"].get<std::string>();
     }
+    std::string extractDeviceFromTopic(const std::string& topic){
+        const auto first = topic.find('/');
+        const auto second = topic.find('/', first +1);
+        return topic.substr(first + 1, second - first - 1);
+    }
     nlohmann::json extractPayload(const nlohmann::json& message) {
         return message["payload"];
     }
@@ -49,7 +54,7 @@ protected:
     std::vector<Sample<double>> toSamples(const nlohmann::json& all) {
         std::vector<Sample<double>> out;
         for (const auto& m : extractMessages(all)) {
-            auto payload = parsing::telemetry::parse<double>(parseTopic(m), extractPayload(m).dump(), "In ScenarioAnalysisTest");
+            auto payload = parsing::telemetry::parse<double>(extractPayload(m), extractDeviceFromTopic(parseTopic(m)), "In ScenarioAnalysisTest");
             if (!payload.has_value())
                 throw std::runtime_error("Scenario message rejected by parse()" + payload.error().message);
             const Payload<double>& p = payload.value();

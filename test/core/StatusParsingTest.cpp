@@ -30,6 +30,11 @@ protected:
     nlohmann::json extractPayload(const nlohmann::json& message){
         return message["payload"];
     }
+    std::string extractDeviceFromTopic(const std::string& topic){
+        const auto first = topic.find('/');
+        const auto second = topic.find('/', first +1);
+        return topic.substr(first + 1, second - first - 1);
+    }
     std::string extractRawPayload(const nlohmann::json& message) const {
         const auto& pl = message["payload"];
         return pl.is_string() ? pl.get<std::string>() : pl.dump();
@@ -59,15 +64,16 @@ TEST_F(StatusParsingTest, ShouldParseAllAndCountOnlineAndOffline){
 
     for(const auto& m: messages){
         const std::string topic = parseTopic(m);
-        const std::string raw = extractRawPayload(m);
+        const std::string device = extractDeviceFromTopic(topic);
+        const nlohmann::json pl = extractPayload(m);
 
-        auto status_wrapper = parsing::status::parse(topic, raw, trace);
+        auto status_wrapper = parsing::status::parse(pl, device, trace);
 
         ASSERT_TRUE(status_wrapper.has_value());
         valid++;
 
         const DeviceStatus& status = status_wrapper.value();
-        EXPECT_EQST(status, extractPayload(m));
+        EXPECT_EQST(status, pl);
 
         if (status.s == device_status::ONLINE)
             online_count++;
@@ -90,13 +96,14 @@ TEST_F(StatusParsingTest, ShouldOnlyParseValid){
 
     for(const auto& m: messages){
         const std::string topic = parseTopic(m);
-        const std::string raw = extractRawPayload(m);
+        const std::string device = extractDeviceFromTopic(topic);
+        const nlohmann::json pl = extractPayload(m);
 
-        auto status_wrapper = parsing::status::parse(topic, raw, trace);
+        auto status_wrapper = parsing::status::parse(pl, device, trace);
 
         if(status_wrapper.has_value()){
             accepted++;
-            EXPECT_EQST(status_wrapper.value(), extractPayload(m));
+            EXPECT_EQST(status_wrapper.value(), pl);
         }
         else
             rejected++;
@@ -110,8 +117,7 @@ TEST_F(StatusParsingTest, ParallelParsingShouldBeThreadSafe){
     const nlohmann::json messages = extractMessages(all);
 
     struct TestCase{
-        std::string topic;
-        std::string raw;
+        std::string device;
         nlohmann::json expected_pl;
     };
 
@@ -123,8 +129,7 @@ TEST_F(StatusParsingTest, ParallelParsingShouldBeThreadSafe){
     for(std::size_t r = 0; r < repetitions; r++)
         for(const auto& m: messages)
             inputs.push_back({
-                parseTopic(m),
-                extractRawPayload(m),
+                extractDeviceFromTopic(parseTopic(m)),
                 extractPayload(m)
             });
 
@@ -154,8 +159,8 @@ TEST_F(StatusParsingTest, ParallelParsingShouldBeThreadSafe){
                     if(i >= inputs.size()) break;
 
                     auto res = parsing::status::parse(
-                        inputs[i].topic,
-                        inputs[i].raw,
+                        inputs[i].expected_pl,
+                        inputs[i].device,
                         "Parallel status worker"
                     );
 

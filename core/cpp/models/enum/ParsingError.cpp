@@ -32,7 +32,7 @@ ParsingError::ErrorInfo ParsingError::unitMismatch(std::string_view actual, std:
 }
 
 ParsingError::ErrorInfo ParsingError::unknownUnit(std::string_view unit){
-    return ErrorInfo(eValue::UnknownSensor, "Unknown unit: " + std::string(unit) + " ");
+    return ErrorInfo(eValue::UnknownUnit, "Unknown unit: " + std::string(unit) + " ");
 }
 
 ParsingError::ErrorInfo ParsingError::unknownSensor(std::string_view sensor){

@@ -29,7 +29,7 @@ add_executable(core_tests
     core/TestSessionTest.cpp
     core/AnalysisTest.cpp
     core/ScenarioAnalysisTest.cpp
-    core/StatusParsing.cpp
+    core/StatusParsingTest.cpp
     core/MongoRepositoryTest.cpp
 )
 

@@ -30,7 +30,7 @@ protected:
     std::string extractDeviceFromTopic(const std::string& topic){
         const auto first = topic.find('/');
         const auto second = topic.find('/', first +1);
-        return topic.substr(first + 1, second - first +1);
+        return topic.substr(first + 1, second - first - 1);
     }
     nlohmann::json extractPayload(const nlohmann::json& message){
         return message["payload"];
@@ -211,7 +211,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[3];
-    device = extractDeviceFromTopic(m);
+    device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidType);
@@ -221,7 +221,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[4];
-    device = extractDeviceFromTopic(m);
+    device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidType);
@@ -231,7 +231,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[5];
-    device = extractDeviceFromTopic(m);
+    device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::UnknownUnit);
     ASSERT_TRUE(res.error().message.contains("°F"));
@@ -249,7 +249,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[7];
-   device = extractDeviceFromTopic(m);
+   device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::InvalidTimeStamp);
@@ -257,7 +257,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[8];
-    device = extractDeviceFromTopic(m);
+    device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_FALSE(res.has_value());
     EXPECT_EQ(res.error().error_code, ParsingError::eValue::DeviceTopicMismatch);
@@ -273,7 +273,7 @@ TEST_F(DataParsingTest, AllErrorCodesShouldBeCoherentlyCalled){
     invalid += 1;
 
     m = messages[10];
-    device = extractDeviceFromTopic(m);
+    device = extractDeviceFromTopic(parseTopic(m));
     res = parsing::telemetry::parse<double>(extractPayload(m), device, trace);
     ASSERT_TRUE(res.has_value());
     EXPECT_EQPL(res.value(), m["payload"]);

@@ -1,0 +1,48 @@
+{
+  "description": "Nominal mixed telemetry and status packets for decode routing",
+  "expected": {
+    "accepted": 4,
+    "telemetry_count": 2,
+    "status_count": 2
+  },
+  "messages": [
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "online",
+        "timestamp": "2026-12-10T09:00:00.000Z"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/telemetry/temperature",
+      "payload": {
+        "device_id": "device01",
+        "sensor_id": "motor1_temp",
+        "message_id": 1,
+        "timestamp": "2026-12-10T09:00:01.000Z",
+        "value": 42.5,
+        "unit": "°C"
+      }
+    },
+    {
+      "topic": "aeromonitor/device02/telemetry/temperature",
+      "payload": {
+        "device_id": "device02",
+        "sensor_id": "motor2_temp",
+        "message_id": 10,
+        "timestamp": "2026-12-10T09:00:02.000Z",
+        "value": 38.1,
+        "unit": "°C"
+      }
+    },
+    {
+      "topic": "aeromonitor/device01/status",
+      "payload": {
+        "device_id": "device01",
+        "status": "offline",
+        "timestamp": "2026-12-10T09:05:00.000Z"
+      }
+    }
+  ]
+}

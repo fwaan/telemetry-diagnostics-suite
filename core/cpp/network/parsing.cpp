@@ -2,7 +2,7 @@
 
 
 template <std::uint8_t N>
-constexpr std::optional<std::array<std::string_view, N>> parsing::splitAndValidateTopic(std::string_view topic){
+constexpr std::optional<std::array<std::string_view, N>> parsing::splitTopic(std::string_view topic){
     
     std::array<std::string_view, N> tokens{};
     std::size_t start = 0;
@@ -29,16 +29,16 @@ std::optional<std::unexpected<ParsingError::ErrorInfo>> parsing::splitAndValidat
     if(!topic.starts_with(TOPIC_DOMAIN))
         return std::unexpected(ParsingError::invalidTopic(topic).at(ParsingError::makeTrace(trace, "parsing::splitAndValidateTopic")).origin(topic).msg("Wrong domain"));
     tokens[DOMAIN_TOPIC_INDEX] = TOPIC_DOMAIN;
-    std::size_t start = topic.find('/', 0);
+    std::size_t start = topic.find('/');
     if(start++ == std::string_view::npos)
         return std::unexpected(ParsingError::invalidTopic(topic).at(ParsingError::makeTrace(trace, "parsing::splitAndValidateTopic")).origin(topic).msg("DeviceId absent"));
     std::size_t pos = topic.find('/', start);
-    tokens[DEVICE_TOPIC_INDEX] = topic.substr(start, pos-start);
+    tokens[DEVICE_TOPIC_INDEX] = topic.substr(start, pos-start-1);
     if(pos == std::string_view::npos)
         return std::unexpected(ParsingError::invalidTopic(topic).at(ParsingError::makeTrace(trace, "parsing::splitAndValidateTopic")).origin(topic).msg("ChannelType absent"));
     start = pos+1;
     pos = topic.find('/', start);
-    tokens[CHANNEL_TOPIC_INDEX] = topic.substr(start, pos-start);
+    tokens[CHANNEL_TOPIC_INDEX] = topic.substr(start, pos-start-1);
     if(pos != std::string_view::npos){
         if(tokens[CHANNEL_TOPIC_INDEX] != DATA_SUBDOMAIN)
             return std::unexpected(ParsingError::invalidTopic(topic).at(ParsingError::makeTrace(trace, "parsing::splitAndValidateTopic")).origin(topic).msg("Illegal data channel"));
