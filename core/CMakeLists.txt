@@ -81,6 +81,7 @@ file(GLOB_RECURSE CORE_SOURCES
     cpp/repository/MongoConnection.cpp
     cpp/repository/MongoSampleRepository.cpp
     cpp/repository/MongoEventRepository.cpp
+    cpp/model/Device.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}
@@ -108,6 +109,11 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/MongoSampleRepository.hpp
     hpp/MongoEventRepository.hpp
     hpp/DecodedMessage.hpp
+    hpp/Ingress.hpp
+    hpp/DeviceRegistry.hpp
+    hpp/Device.hpp
+    hpp/Sensor.hpp
+    hpp/ISensor.hpp
 )
 
 target_include_directories(core_lib PUBLIC
