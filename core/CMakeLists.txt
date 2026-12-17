@@ -110,7 +110,7 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/MongoEventRepository.hpp
     hpp/DecodedMessage.hpp
     hpp/Ingress.hpp
-    hpp/DeviceRegistry.hpp
+    hpp/IDeviceRegistry.hpp
     hpp/Device.hpp
     hpp/Sensor.hpp
     hpp/ISensor.hpp

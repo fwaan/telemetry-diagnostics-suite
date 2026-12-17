@@ -10,7 +10,7 @@
  *  
  */
 
-class DeviceRegistry{
+class IDeviceRegistry{
 
     virtual ~DeviceRegistry() = 0;
 
