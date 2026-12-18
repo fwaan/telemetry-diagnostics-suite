@@ -1,5 +1,10 @@
 #pragma once
-
+#include<memory>
+#include<spdlog/spdlog.h>
+#include"IDeviceRegistry.hpp"
+#include"Buffer.hpp"
+#include"ISequenceTracker.hpp"
+#include"SampleVariant.hpp"
 
 /**
  * @author giam3tta
@@ -14,10 +19,21 @@
  * DEPENDENCY: logger for logging lost packages
  * DEPENDENCY: network_stats a data class for mantaining snapshots of the lost packages @see NetworkStats
  * 
- * @tparam the value red by the sensor pool in data packages @see DecodedMessage
+ * @see ISensor
+ * @tparam type of data for the buffer
  */
-template <typename T>
+
+ template <typename T>
 class Ingress{
 
-    
+    std::shared_ptr<IDeviceRegistryReader> registry;
+    std::shared_ptr<Buffer<SampleVariant<T>>> destination;
+    std::unique_ptr<ISequenceTracker> sequence_tracker;
+    std::shared_ptr<spdlog::logger> logger;
+
+
+public:
+    Ingress(std::shared_ptr<IDeviceRegistryReader> registry, std::shared_ptr<Buffer<T>> destination, std::unique_ptr<ISequenceTracker> sequence_tracker, std::shared_ptr<spdlog::logger> logger)
+        : registry(std::move(registry)), destination(std::move(destination)), sequence_tracker(std::move(sequence_tracker)), logger(std::move(logger))
+        {}
 };

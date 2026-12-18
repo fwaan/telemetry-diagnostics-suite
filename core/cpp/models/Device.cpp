@@ -7,7 +7,7 @@ SensorDeviceCouplingOutcome Device::addSensor(const ISensor& sensor){
     if(isPartOf(sensor.getKey()))
         return SensorDeviceCouplingOutcome::ALREADY_COUPLED;
 
-    sensors.emplace_back(std::make_unique<ISensor>(sensor));
+    sensors.emplace_back(sensor.clone());
     return SensorDeviceCouplingOutcome::OK;
 }
 

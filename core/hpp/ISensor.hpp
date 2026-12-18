@@ -12,7 +12,7 @@
 
 class ISensor{
 public:
-    virtual ~ISensor() = 0;
+    virtual ~ISensor() = default;
     virtual const SensorKey& getKey() const = 0;
     virtual unit_of_measurement_id_t getUnit() const = 0;
     virtual const std::string& getMeasurement() const = 0;

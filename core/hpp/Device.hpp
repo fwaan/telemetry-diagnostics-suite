@@ -38,7 +38,7 @@ public:
     Device(std::string device_id, std::vector<std::unique_ptr<ISensor>> sensors, std::string description, std::string revision)
         : device_id(std::move(device_id)), sensors(std::move(sensors)), description(std::move(description)), revision(std::move(revision)) {}
 
-    static constexpr std::uint8_t DESCRIPTION_MAX_SIZE = 300;
+    static constexpr std::uint16_t DESCRIPTION_MAX_SIZE = 512;
 
     inline const std::string& getId(){ return device_id; }
     inline const std::vector<std::unique_ptr<ISensor>>& getSensors(){ return sensors; }
