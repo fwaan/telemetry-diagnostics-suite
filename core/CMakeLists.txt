@@ -81,7 +81,7 @@ file(GLOB_RECURSE CORE_SOURCES
     cpp/repository/MongoConnection.cpp
     cpp/repository/MongoSampleRepository.cpp
     cpp/repository/MongoEventRepository.cpp
-    cpp/model/Device.cpp
+    cpp/models/Device.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}

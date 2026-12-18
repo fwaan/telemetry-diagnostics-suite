@@ -3,6 +3,8 @@
 #include<vector>
 #include<optional>
 #include<memory>
+#include<cstdint>
+#include<algorithm>
 #include"SensorKey.hpp"
 #include"Sensor.hpp"
 #include"ISensor.hpp"
@@ -46,8 +48,8 @@ public:
     /// @brief checks if the given sensor is part of the device using its key
     /// @param s_key key of the sensor to search
     /// @returns true if part of the device, false if not found
-    inline bool isPartOf(const SensorKey& s_key) const{
-        return std::find(sensors.begin(), sensors.end(), s_key) != sensors.end();
+    inline bool isPartOf(const SensorKey& s_key) const {
+        return (std::find_if(sensors.begin(), sensors.end(), [s_key](const auto& ptr) { return *ptr == s_key;}) != sensors.end());
     }
 
     /// @brief allows to couple a new sensor to the device
@@ -66,7 +68,7 @@ public:
     /// @brief searches for a sensor in the device using its key, and if its found, returns a reference to it
     /// @param s_key key of the sensor to look for
     /// @returns a reference to the sensor if found, std::nullopt if not present
-    std::optional<const ISensor&> getSensor(const SensorKey& s_key);
+    std::optional<std::reference_wrapper<const ISensor>> getSensor(const SensorKey& s_key);
 
     /// @brief returns the number of sensors coupled to the device
     /// @return number of sensors

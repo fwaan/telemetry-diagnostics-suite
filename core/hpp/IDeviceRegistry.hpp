@@ -11,11 +11,8 @@
  */
 
 class IDeviceRegistry{
-
-    virtual ~DeviceRegistry() = 0;
-
+public:
+    virtual ~IDeviceRegistry() = 0;
     virtual std::uint32_t deviceCount() const = 0;
     virtual std::uint32_t sensorCount() const = 0;
-
-
 };
