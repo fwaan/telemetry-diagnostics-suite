@@ -8,39 +8,58 @@
 #include "Analysis.hpp"
 #include "Reader.hpp"
 #include "SensorListModel.hpp"
+#include "catalog/DeviceCatalog.hpp"
 #include "fakes/FakeDataSource.hpp"
+#include "fakes/InMemoryDeviceCatalog.hpp"
 #include "fakes/InMemoryQueue.hpp"
+
+namespace {
+// configures the analysis with every sensor of the catalog, limits taken from the registry data
+void configureAnalysis(analysis::Analysis& analysis, const DeviceCatalog& catalog) {
+    for (const auto& device : catalog.devices()) {
+        for (const auto& sensor : device.sensors) {
+            analysis::SensorConfig c;
+            c.key = {device.device_id, sensor.sensor_id};
+            c.min = sensor.min_limit;
+            c.max = sensor.max_limit;
+            // default threshold is Margin 10%, so WARNING near the limits like in MockData
+            analysis.configureSensor(c);
+        }
+    }
+}
+
+// TEMPORARY: the fake producer generates data for every sensor of the catalog, to remove once fully connected
+std::vector<FakeDataSource::FakeSensor> fakeSensorsFrom(const DeviceCatalog& catalog) {
+    std::vector<FakeDataSource::FakeSensor> result;
+    for (const auto& device : catalog.devices())
+        for (const auto& sensor : device.sensors)
+            result.push_back({{device.device_id, sensor.sensor_id}, sensor.min_limit, sensor.max_limit});
+    return result;
+}
+}
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     app.setWindowIcon(QIcon(":/qt/qml/app/appicon.png"));
     QQuickStyle::setStyle("Basic");
 
+    // registry data seen by the GUI
+    // TEMPORARY: InMemoryDeviceCatalog until the adapter over the device registry is ready, to remove once fully connected
+    InMemoryDeviceCatalog catalog;
+    catalog.loadExampleDevices();
+
     // the buffer between the network part and the analysis
     // TEMPORARY: InMemoryQueue until the real queue of the network part is merged, to remove once fully connected
     InMemoryQueue<SampleVariant<double>> buffer(10000);
 
-    // analysis side: the Reader takes from the buffer and feeds the analysis in its own thread
+    // analysis side: the analysis is configured from the catalog, the Reader takes from the buffer and feeds the analysis in its own thread
     analysis::Analysis analysis;
+    configureAnalysis(analysis, catalog);
     analysis::Reader reader(buffer, analysis);
-
-    // TEMPORARY: sensors configured by hand, later they will come from the device catalog, to remove once fully connected
-    const std::vector<FakeDataSource::FakeSensor> fakeSensors = {
-        {{"DJ-01", "TEMP-M1"}, 0.0, 26.0},
-        {{"DJ-01", "ALT-01"}, 0.0, 200.0},
-        };
-    for (const auto& s : fakeSensors) {
-        analysis::SensorConfig c;
-        c.key = s.key;
-        c.min = s.min;
-        c.max = s.max;
-        c.threshold = analysis::ThresholdKind::Fixed;
-        analysis.configureSensor(c);
-    }
 
     // data producer
     // TEMPORARY: FakeDataSource does what the Ingress will do (push into the buffer from another thread), to remove once fully connected
-    FakeDataSource source(buffer, fakeSensors);
+    FakeDataSource source(buffer, fakeSensorsFrom(catalog));
 
     // adapters for QML
     SensorListModel sensorModel(analysis);
@@ -55,9 +74,9 @@ int main(int argc, char *argv[]) {
 
     reader.start();
     source.start();
-    source.setDeviceOnline("DJ-01", true);
-    // this is used to test the stale part will make the device offline after a bit, to remove once fully connected
-    QTimer::singleShot(5000, [&] { source.setDeviceOnline("DJ-01", false); });
+    // TEMPORARY: every device online except EL-3, so its sensor is shown as STALE, to remove once fully connected
+    for (const auto& device : catalog.devices())
+        source.setDeviceOnline(device.device_id, device.device_id != "EL-3");
     ticker.start(1000);
     sensorModel.refresh();
 

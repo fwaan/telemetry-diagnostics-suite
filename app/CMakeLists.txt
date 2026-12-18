@@ -51,6 +51,10 @@ qt_add_qml_module(appapp
     fakes/InMemoryQueue.hpp
     fakes/FakeDataSource.hpp
     fakes/FakeDataSource.cpp
+    catalog/DeviceInfo.hpp
+    catalog/DeviceCatalog.hpp
+    fakes/InMemoryDeviceCatalog.hpp
+    fakes/InMemoryDeviceCatalog.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
