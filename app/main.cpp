@@ -5,38 +5,46 @@
 #include <QTimer>
 #include <QtQml>
 #include <chrono>
-#include <random>
 #include "Analysis.hpp"
+#include "Reader.hpp"
 #include "SensorListModel.hpp"
+#include "fakes/FakeDataSource.hpp"
+#include "fakes/InMemoryQueue.hpp"
 
 int main(int argc, char *argv[]) {
     QGuiApplication app(argc, argv);
     app.setWindowIcon(QIcon(":/qt/qml/app/appicon.png"));
     QQuickStyle::setStyle("Basic");
 
-    // C++ side: the analysis and its adapter for QML
-    analysis::Analysis analysis;
-    SensorListModel sensorModel(analysis);
+    // the buffer between the network part and the analysis
+    // TEMPORARY: InMemoryQueue until the real queue of the network part is merged, to remove once fully connected
+    InMemoryQueue<SampleVariant<double>> buffer(10000);
 
-    // TEMPORARY: two sensors and random samples, until the network part is connected
-    for (const auto& [id, min, max] : {std::tuple{"TEMP-M1", 0.0, 26.0}, std::tuple{"ALT-01", 0.0, 200.0}}) {
+    // analysis side: the Reader takes from the buffer and feeds the analysis in its own thread
+    analysis::Analysis analysis;
+    analysis::Reader reader(buffer, analysis);
+
+    // TEMPORARY: sensors configured by hand, later they will come from the device catalog, to remove once fully connected
+    const std::vector<FakeDataSource::FakeSensor> fakeSensors = {
+        {{"DJ-01", "TEMP-M1"}, 0.0, 26.0},
+        {{"DJ-01", "ALT-01"}, 0.0, 200.0},
+        };
+    for (const auto& s : fakeSensors) {
         analysis::SensorConfig c;
-        c.key = {"DJ-01", id};
-        c.min = min;
-        c.max = max;
+        c.key = s.key;
+        c.min = s.min;
+        c.max = s.max;
         c.threshold = analysis::ThresholdKind::Fixed;
         analysis.configureSensor(c);
     }
-    std::mt19937 rng{std::random_device{}()};
-    QTimer fakeData;
-    QObject::connect(&fakeData, &QTimer::timeout, [&] {
-        const auto now = std::chrono::system_clock::now();
-        std::uniform_real_distribution<double> temp(-2.0, 30.0), alt(0.0, 210.0);
-        analysis.process(Sample<double>{{"DJ-01", "TEMP-M1"}, now, now, temp(rng)});
-        analysis.process(Sample<double>{{"DJ-01", "ALT-01"}, now, now, alt(rng)});
-    });
-    fakeData.start(500);
-    // END TEMPORARY #torectify
+
+    // data producer
+    // TEMPORARY: FakeDataSource does what the Ingress will do (push into the buffer from another thread), to remove once fully connected
+    FakeDataSource source(buffer, fakeSensors);
+
+    // adapters for QML
+    SensorListModel sensorModel(analysis);
+    qmlRegisterSingletonInstance("app.backend", 1, 0, "SensorModel", &sensorModel);
 
     // every second: time based checks (STALE, sessions) and GUI update, both in the GUI thread
     QTimer ticker;
@@ -44,11 +52,14 @@ int main(int argc, char *argv[]) {
         analysis.tick(std::chrono::system_clock::now());
         sensorModel.refresh();
     });
+
+    reader.start();
+    source.start();
+    source.setDeviceOnline("DJ-01", true);
+    // this is used to test the stale part will make the device offline after a bit, to remove once fully connected
+    QTimer::singleShot(5000, [&] { source.setDeviceOnline("DJ-01", false); });
     ticker.start(1000);
     sensorModel.refresh();
-
-    // the model is visible in QML as the singleton SensorModel of the module app.backend
-    qmlRegisterSingletonInstance("app.backend", 1, 0, "SensorModel", &sensorModel);
 
     QQmlApplicationEngine engine;
     QObject::connect(
@@ -56,5 +67,10 @@ int main(int argc, char *argv[]) {
         []() { QCoreApplication::exit(-1); }, Qt::QueuedConnection);
 
     engine.loadFromModule("app", "Main");
-    return app.exec();
+    const int result = app.exec();
+
+    // stop the threads in order: first the producer, then the reader (it closes the buffer)
+    source.stop();
+    reader.stop();
+    return result;
 }
