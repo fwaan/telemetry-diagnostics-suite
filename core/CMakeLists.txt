@@ -51,6 +51,7 @@ else()
     set(ENABLE_ZSTD OFF CACHE STRING "" FORCE)
     set(ENABLE_MONGODB_AWS_AUTH OFF CACHE STRING "" FORCE)
     set(ENABLE_UNINSTALL OFF CACHE BOOL "" FORCE)
+    set(ENABLE_AUTOMATIC_INIT_AND_CLEANUP OFF CACHE BOOL "" FORCE)
     set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -D__USE_MINGW_ANSI_STDIO=1")
     FetchContent_Declare(
         mongo-c-driver
@@ -81,7 +82,7 @@ file(GLOB_RECURSE CORE_SOURCES
     cpp/repository/MongoConnection.cpp
     cpp/repository/MongoSampleRepository.cpp
     cpp/repository/MongoEventRepository.cpp
-    cpp/model/Device.cpp
+    cpp/models/Device.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}

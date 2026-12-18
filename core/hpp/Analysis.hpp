@@ -68,7 +68,7 @@ namespace analysis {
     private:
         // calls with mux_ already acquired
         SessionResult finishSession(const std::string& deviceId, TimePoint now, std::vector<Event>& events);
-        void emit(const std::vector<Event>& events);
+        void notify(const std::vector<Event>& events);
 
         mutable std::mutex mux_;
         std::chrono::milliseconds stale_after_;
