@@ -39,6 +39,8 @@ public:
     inline void setMin(const T& m){ min = m; } 
     inline void setMax(const T& m){ max = m; } 
     
-    inline bool operator==(const ISensor& other) const override { return key == other.key; }
+    inline bool operator==(const ISensor& other) const override { return key == other.getKey(); }
     inline bool operator==(const SensorKey& key) const override { return this->key == key; }
+
+    inline std::unique_ptr<ISensor> clone() const override { return std::make_unique<Sensor<T>>(*this); }
 };

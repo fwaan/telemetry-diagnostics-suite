@@ -66,9 +66,24 @@ else()
     set(AEROMONITOR_MONGOC_TARGET mongoc_static)
 endif()
 
+find_package(spdlog QUIET)
+if(NOT spdlog_FOUND)
+    message(STATUS "spdlog non trovato: lo scarico con FetchContent")
+    set(SPDLOG_BUILD_EXAMPLE OFF CACHE BOOL "" FORCE)
+    set(SPDLOG_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    FetchContent_Declare(
+        spdlog
+        URL https://github.com/gabime/spdlog/archive/refs/tags/v1.17.0.tar.gz
+        DOWNLOAD_EXTRACT_TIMESTAMP ON
+    )
+    FetchContent_MakeAvailable(spdlog)
+endif()
+
+
 find_package(Threads REQUIRED)
 
-file(GLOB_RECURSE CORE_SOURCES
+
+set(CORE_SOURCES
     cpp/models/enum/ParsingError.cpp
     cpp/singletons/UnitOfMeasurementRegistry.cpp
     cpp/network/parsing.cpp
@@ -115,6 +130,7 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/Device.hpp
     hpp/Sensor.hpp
     hpp/ISensor.hpp
+    hpp/ISequenceTracker.hpp
 )
 
 target_include_directories(core_lib PUBLIC
@@ -130,4 +146,5 @@ target_link_libraries(core_lib PUBLIC
     nlohmann_json::nlohmann_json
     ${AEROMONITOR_MONGOC_TARGET}
     Threads::Threads
+    spdlog::spdlog
 )

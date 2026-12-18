@@ -3,6 +3,8 @@
 #include<vector>
 #include<optional>
 #include<memory>
+#include<cstdint>
+#include<algorithm>
 #include"SensorKey.hpp"
 #include"Sensor.hpp"
 #include"ISensor.hpp"
@@ -36,7 +38,7 @@ public:
     Device(std::string device_id, std::vector<std::unique_ptr<ISensor>> sensors, std::string description, std::string revision)
         : device_id(std::move(device_id)), sensors(std::move(sensors)), description(std::move(description)), revision(std::move(revision)) {}
 
-    static constexpr std::uint8_t DESCRIPTION_MAX_SIZE = 300;
+    static constexpr std::uint16_t DESCRIPTION_MAX_SIZE = 512;
 
     inline const std::string& getId(){ return device_id; }
     inline const std::vector<std::unique_ptr<ISensor>>& getSensors(){ return sensors; }
@@ -46,8 +48,8 @@ public:
     /// @brief checks if the given sensor is part of the device using its key
     /// @param s_key key of the sensor to search
     /// @returns true if part of the device, false if not found
-    inline bool isPartOf(const SensorKey& s_key) const{
-        return std::find(sensors.begin(), sensors.end(), s_key) != sensors.end();
+    inline bool isPartOf(const SensorKey& s_key) const {
+        return (std::find_if(sensors.begin(), sensors.end(), [s_key](const auto& ptr) { return *ptr == s_key;}) != sensors.end());
     }
 
     /// @brief allows to couple a new sensor to the device
@@ -66,7 +68,7 @@ public:
     /// @brief searches for a sensor in the device using its key, and if its found, returns a reference to it
     /// @param s_key key of the sensor to look for
     /// @returns a reference to the sensor if found, std::nullopt if not present
-    std::optional<const ISensor&> getSensor(const SensorKey& s_key);
+    std::optional<std::reference_wrapper<const ISensor>> getSensor(const SensorKey& s_key);
 
     /// @brief returns the number of sensors coupled to the device
     /// @return number of sensors
