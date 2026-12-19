@@ -131,6 +131,9 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/Sensor.hpp
     hpp/ISensor.hpp
     hpp/ISequenceTracker.hpp
+    hpp/INetworkStat.hpp
+    hpp/StatSnapshot.hpp
+    hpp/NetworkStat.hpp
 )
 
 target_include_directories(core_lib PUBLIC
