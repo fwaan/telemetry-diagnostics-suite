@@ -124,6 +124,6 @@ SensorTrackCreationOutcome NetworkStat::createTrack(const SensorKey& s_key){
     if(dev_it == sensor_matrix.end())
         return SensorTrackCreationOutcome::DEVICE_NOT_FOUND;
 
-    auto [sensor_it, created] = sensor_matrix.try_emplace(s_key.sensor_id);
+    auto [sensor_it, created] = dev_it->second.sensor_row.try_emplace(s_key.sensor_id);
     return (created) ? SensorTrackCreationOutcome::OK : SensorTrackCreationOutcome::SENSOR_ALREADY_TRACKED;
 }

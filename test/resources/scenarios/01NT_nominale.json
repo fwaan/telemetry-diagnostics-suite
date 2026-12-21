@@ -1,0 +1,25 @@
+{
+  "devices": [
+    {
+      "device_id": "gateway_napoli_01",
+      "sensors": ["temp_01", "hum_01", "press_01"],
+      "unroutable_packets": 15,
+      "traffic": [
+        { "sensor_id": "temp_01", "type": "VALID", "count": 100 },
+        { "sensor_id": "temp_01", "type": "LATE", "count": 4 },
+        { "sensor_id": "hum_01", "type": "INVALID", "count": 7 },
+        { "sensor_id": "hum_01", "type": "REPEATED", "count": 2 },
+        { "sensor_id": "press_01", "type": "MISSING", "count": 9 }
+      ]
+    },
+    {
+      "device_id": "gateway_roma_02",
+      "sensors": ["gps_01"],
+      "unroutable_packets": 3,
+      "traffic": [
+        { "sensor_id": "gps_01", "type": "VALID", "count": 500 },
+        { "sensor_id": "gps_01", "type": "MISSING", "count": 1 }
+      ]
+    }
+  ]
+}
