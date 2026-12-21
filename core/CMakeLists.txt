@@ -98,6 +98,7 @@ set(CORE_SOURCES
     cpp/repository/MongoSampleRepository.cpp
     cpp/repository/MongoEventRepository.cpp
     cpp/models/Device.cpp
+    cpp/network/NetworkStat.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}

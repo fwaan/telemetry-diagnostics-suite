@@ -10,9 +10,30 @@ constexpr std::uint8_t PACKET_CATEGORIES = 5;
 
 /**
  * @enum
+ * @brief represents the possible outcome of the add function of @see INetworkStatWriter
+ */
+enum class StatCounterCreationOutcome{
+    OK, ///add went correctly
+    DEVICE_NOT_FOUND, ///the specified device was not present
+    SENSOR_NOT_FOUND, ///the specified sensor has no vector stat associeted
+    INVALID_PACKET_TYPE ///the specifeid packet type was not valid
+};
+
+/**
+ * @enum
+ * @brief represents the possible outcome of the createTrack function for sensors of @see INetworkStatWriter
+ */
+enum class SensorTrackCreationOutcome{
+    OK, ///creation went correctly
+    DEVICE_NOT_FOUND, ///the sensor is part of an untracked device
+    SENSOR_ALREADY_TRACKED ///a track for the sensor is already in place
+};
+
+/**
+ * @enum
  * @brief represents the type of packets for @see INetworkStat
  */
-enum class PacketType{
+enum class PacketType: std::uint8_t{
     VALID, ///valid packet
     INVALID, ///packet with invalid message
     REPEATED, ///duplicated packet
@@ -20,7 +41,7 @@ enum class PacketType{
     LATE ///packet arrived late
 };
 
-using SensorStatVector = std::array<std::uint64_t, 4>;
+using SensorStatVector = std::array<std::uint64_t, PACKET_CATEGORIES>;
 
 /**
  * @author giam3tta
@@ -31,7 +52,7 @@ using SensorStatVector = std::array<std::uint64_t, 4>;
 struct StatSnapshot{
     /// @brief a map that connects each sensor id with its set of loss packages devided by category
     /// @see DiscardedMessagesType
-    std::unordered_map<std::string, SensorStatVector> sensors_matrix;
+    std::unordered_map<SensorKey, SensorStatVector> sensors_matrix;
     /// @brief a map that connects each device with the uncategorized lost packages, fallback for when the message's sending sensor cannot be reconstructed
     std::unordered_map<std::string, std::uint64_t> uncategorized;
 };

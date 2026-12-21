@@ -62,9 +62,9 @@ public:
      * VALUES: {valid, invalid, repeated, missin, late}
      * @see PacketType 
      * @param count number of valid packets @default = 1
-     * @returns true if the sensor was found and the packets were registered, false otherwise
+     * @returns execution code according to specified rules, @see StatCounterCreationOutcome
      */
-    virtual bool add(const SensorKey& s_key, const PacketType type, const std::uint64_t count = 1) = 0;
+    virtual StatCounterCreationOutcome add(const SensorKey& s_key, const PacketType type, const std::uint64_t count = 1) = 0;
 
     /**
      * @brief regiters count unroutable packets for the device
@@ -73,4 +73,21 @@ public:
      * @returns if the device was found and the packets were registered, false otherwise
      */    
     virtual bool addUnroutable(const std::string& device_id, const std::uint64_t count = 1) = 0;
+
+    /**
+     * @brief registers a new track for the specified device
+     * @param device_id id of the device
+     * @overload
+     * @returns true if the creation was correct false if the device already had tracking in place
+     */
+    virtual bool createTrack(const std::string& device_id) = 0;
+
+    /**
+     * @brief register a new track for the specified sensor
+     * @param s_key key of the sensor
+     * @overload
+     * @attention requires the device to be already tracked
+     * @returns outcome of operation according to rules, @see SensorTrackCreationOutput
+     */
+    virtual SensorTrackCreationOutcome createTrack(const SensorKey& s_key) = 0;
 };
