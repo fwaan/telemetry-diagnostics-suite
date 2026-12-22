@@ -1,9 +1,9 @@
 #include"Qos0SequenceTracker.hpp"
 
-MessageTrackingOutcome Qos0SequenceTracker::check_(Sequence& s, const std::uint64_t i_seq){
+message_tracking::MessageTrackingOutcome Qos0SequenceTracker::check_(Sequence& s, const std::uint64_t i_seq){
     if(i_seq == s.next()){
         ++s;
-        return MessageTrackingOutcome::VALID;
+        return message_tracking::valid(i_seq);
     }
 
     std::uint64_t hole = 0;
@@ -12,11 +12,11 @@ MessageTrackingOutcome Qos0SequenceTracker::check_(Sequence& s, const std::uint6
         ++s;
     }while(s.getCurr() != i_seq);
     
-    return MessageTrackingOutcome::HOLE;
+    return message_tracking::hole(i_seq, hole);
 }
 
 
-std::optional<MessageTrackingOutcome> Qos0SequenceTracker::checkMessage(const SensorKey& s_key, const std::uint64_t i_seq){
+std::optional<message_tracking::MessageTrackingOutcome> Qos0SequenceTracker::checkMessage(const SensorKey& s_key, const std::uint64_t i_seq){
     auto it = sequences.find(s_key);
     if(it == sequences.end())
         return std::nullopt;

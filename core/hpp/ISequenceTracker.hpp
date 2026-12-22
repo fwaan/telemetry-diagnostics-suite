@@ -4,6 +4,8 @@
 #include<optional>
 #include<expected>
 #include"SensorKey.hpp"
+#include"message_tracking.hpp"
+
 
 /**
  * @enum
@@ -13,16 +15,6 @@
 //TO DO: Turn into a Strategy
 enum class QOS{
     QOS0, QOS1, QOS2, ANY
-};
-
-/**
- * @enum
- * @brief represents the outcome of checking a message against its sequence
- */
-enum class MessageTrackingOutcome{
-    VALID, ///message is valid next
-    DUPLICATED, ///message is duplicated
-    HOLE ///message skips n packets
 };
 
 /**
@@ -48,7 +40,7 @@ public:
     /// @param s_key the key of the sensor
     /// @param i_seq the sequential index of the recived message
     /// @return the type of packet when checked against its sequence @see MessageTrackingOutcome if the sequence was found otherwise std::nullopt
-    virtual std::optional<MessageTrackingOutcome> checkMessage(const SensorKey& s_key, std::uint64_t i_seq) = 0;
+    virtual std::optional<message_tracking::MessageTrackingOutcome> checkMessage(const SensorKey& s_key, std::uint64_t i_seq) = 0;
 
     /// @brief reads the next value in the sensor's sequence
     /// @details it does not modify the underlying sequence 
