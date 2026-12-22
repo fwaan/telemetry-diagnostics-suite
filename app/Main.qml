@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import app.backend
 
 ApplicationWindow {
     width: 1280
@@ -86,6 +87,18 @@ ApplicationWindow {
                 }
             }
 
+            ///TEST TEMPORANEO, tutto ok, da rimuovere
+            /*initialItem: ListView {
+                model: SensorModel
+                spacing: 6
+                delegate: Label {
+                    required property string deviceId
+                    required property string sensorId
+                    required property real value
+                    required property string status
+                    text: deviceId + " / " + sensorId + ": " + value.toFixed(1) + "  " + status.toUpperCase()
+                }
+            }*/
             initialItem: Item {
                 Label {
                     anchors.centerIn: parent

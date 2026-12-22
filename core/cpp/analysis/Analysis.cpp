@@ -43,7 +43,7 @@ namespace analysis {
                     finished_.push_back(finishSession(sample.key.device_id, sample.reception_time, events));
             }
         }
-        emit(events);
+        notify(events);
     }
 
     void Analysis::update(const DeviceStatus& status) {
@@ -57,7 +57,7 @@ namespace analysis {
                         analyzer.setStale(status.timestamp, events);
             }
         }
-        emit(events);
+        notify(events);
     }
 
     bool Analysis::isDeviceOnline(const std::string& deviceId) const {
@@ -80,7 +80,7 @@ namespace analysis {
             for (const auto& deviceId : ended)
                 finished_.push_back(finishSession(deviceId, now, events));
         }
-        emit(events);
+        notify(events);
     }
 
     bool Analysis::startSession(const SessionConfig& config, TimePoint now) {
@@ -109,7 +109,7 @@ namespace analysis {
             e.message = "Session started by " + config.operator_name;
             events.push_back(std::move(e));
         }
-        emit(events);
+        notify(events);
         return true;
     }
 
@@ -125,7 +125,7 @@ namespace analysis {
             it->second.stopManually(reason);
             result = finishSession(deviceId, now, events);
         }
-        emit(events);
+        notify(events);
         return result;
     }
 
@@ -180,7 +180,7 @@ namespace analysis {
         return r;
     }
 
-    void Analysis::emit(const std::vector<Event>& events) {
+    void Analysis::notify(const std::vector<Event>& events) {
         EventListener listener;
         {
             std::lock_guard lock(mux_);

@@ -46,6 +46,15 @@ qt_add_qml_module(appapp
     RESOURCES
         logo.svg
         appicon.png
+        SOURCES SensorListModel.hpp
+        SensorListModel.cpp
+    fakes/InMemoryQueue.hpp
+    fakes/FakeDataSource.hpp
+    fakes/FakeDataSource.cpp
+    catalog/DeviceInfo.hpp
+    catalog/DeviceCatalog.hpp
+    fakes/InMemoryDeviceCatalog.hpp
+    fakes/InMemoryDeviceCatalog.cpp
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -60,7 +69,7 @@ set_target_properties(appapp PROPERTIES
 )
 
 target_link_libraries(appapp
-    PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Graphs Qt6::Svg
+    PRIVATE Qt6::Quick Qt6::QuickControls2 Qt6::Graphs Qt6::Svg core_lib
 )
 
 install(TARGETS appapp
