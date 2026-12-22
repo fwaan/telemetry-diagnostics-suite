@@ -22,5 +22,5 @@ public:
     /// @brief checks if message is valid against its sequence according to all QOSs
     /// @see ISequenceTracker
     /// @override
-    std::optional<MessageTrackingOutcome> checkMessage(const SensorKey & s_key, std::uint64_t i_seq) override final;
+    std::optional<message_tracking::MessageTrackingOutcome> checkMessage(const SensorKey & s_key, std::uint64_t i_seq) override final;
 };

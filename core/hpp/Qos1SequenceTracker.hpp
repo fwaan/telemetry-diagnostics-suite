@@ -10,7 +10,7 @@
 
 class Qos1SequenceTracker: public virtual BaseMapSequenceTracker{
 
-    MessageTrackingOutcome check_(Sequence& s, const std::uint64_t i_seq);
+    message_tracking::MessageTrackingOutcome check_(Sequence& s, const std::uint64_t i_seq);
 
 public:
 
@@ -23,6 +23,6 @@ public:
     /// @brief checks if message is valid against its sequence according to QOS1
     /// @see ISequenceTracker
     /// @override
-    virtual std::optional<MessageTrackingOutcome> checkMessage(const SensorKey & s_key, std::uint64_t i_seq) override;
+    virtual std::optional<message_tracking::MessageTrackingOutcome> checkMessage(const SensorKey & s_key, std::uint64_t i_seq) override;
 
 };

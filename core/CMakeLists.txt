@@ -103,6 +103,7 @@ set(CORE_SOURCES
     cpp/network/sequence_tracker/BaseMapSequenceTracker.cpp
     cpp/network/sequence_tracker/Qos0SequenceTracker.cpp
     cpp/network/sequence_tracker/SequenceTracker.cpp
+    cpp/models/enum/message_tracking.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}
@@ -145,7 +146,15 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/Qos0SequenceTracker.hpp
     hpp/BaseMapSequenceTracker.hpp
     hpp/SequenceTracker.hpp
+    hpp/message_tracking.hpp
 )
+
+set_target_properties(core_lib PROPERTIES
+    CXX_STANDARD 23
+    CXX_STANDARD_REQUIRED ON
+    CXX_EXTENSIONS OFF
+)
+target_compile_features(core_lib PUBLIC cxx_std_23)
 
 target_include_directories(core_lib PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/hpp
