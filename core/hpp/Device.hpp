@@ -16,7 +16,8 @@
 enum class SensorDeviceCouplingOutcome{
     OK, ///Sensor and device are coupled
     INVALID_DEVICE_ID, ///Mismatch between device id and sensor's device id
-    ALREADY_COUPLED ///The sensor's id is already in use in the device
+    ALREADY_COUPLED, ///The sensor's id is already in use in the device
+    DEVICE_NOT_PRESENT //When the device that is triyng to be coupled is not present in the registry
 };
 
 /**
@@ -30,6 +31,7 @@ enum class SensorDeviceCouplingOutcome{
 
 class Device{
     std::string device_id;
+    std::string name;
     std::vector<std::unique_ptr<ISensor>> sensors;
     std::string description;
     std::string revision;
@@ -40,10 +42,11 @@ public:
 
     static constexpr std::uint16_t DESCRIPTION_MAX_SIZE = 512;
 
-    inline const std::string& getId(){ return device_id; }
-    inline const std::vector<std::unique_ptr<ISensor>>& getSensors(){ return sensors; }
-    inline const std::string& getDescription(){ return description; }
-    inline const std::string& getRevision(){ return revision; }
+    inline const std::string& getId() const { return device_id; }
+    inline const std::vector<std::unique_ptr<ISensor>>& getSensors() const { return sensors; }
+    inline const std::string& getDescription() const { return description; }
+    inline const std::string& getRevision() const { return revision; }
+    inline const std::string& getName() const { return name; }
 
     /// @brief checks if the given sensor is part of the device using its key
     /// @param s_key key of the sensor to search

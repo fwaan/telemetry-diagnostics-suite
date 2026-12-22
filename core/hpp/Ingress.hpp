@@ -1,10 +1,13 @@
 #pragma once
 #include<memory>
+#include<chrono>
 #include<spdlog/spdlog.h>
 #include"IDeviceRegistry.hpp"
 #include"Buffer.hpp"
 #include"ISequenceTracker.hpp"
 #include"SampleVariant.hpp"
+#include"StatSnapshot.hpp"
+#include"INetworkStat.hpp"
 
 /**
  * @author giam3tta
@@ -30,10 +33,13 @@ class Ingress{
     std::shared_ptr<Buffer<SampleVariant<T>>> destination;
     std::unique_ptr<ISequenceTracker> sequence_tracker;
     std::shared_ptr<spdlog::logger> logger;
-
+    std::shared_ptr<INetworkStatWriter> network_stat;
 
 public:
-    Ingress(std::shared_ptr<IDeviceRegistryReader> registry, std::shared_ptr<Buffer<T>> destination, std::unique_ptr<ISequenceTracker> sequence_tracker, std::shared_ptr<spdlog::logger> logger)
-        : registry(std::move(registry)), destination(std::move(destination)), sequence_tracker(std::move(sequence_tracker)), logger(std::move(logger))
+    Ingress(std::shared_ptr<IDeviceRegistryReader> registry, std::shared_ptr<Buffer<SampleVariant<T>>> destination, std::unique_ptr<ISequenceTracker> sequence_tracker, std::shared_ptr<spdlog::logger> logger, std::shared_ptr<INetworkStatWriter> network_stat)
+        : registry(std::move(registry)), destination(std::move(destination)), sequence_tracker(std::move(sequence_tracker)), logger(std::move(logger)), network_stat(std::move(network_stat))
         {}
+    
+    void onMessage(const std::string& topic, const std::string& text, const bool retained, const std::chrono::system_clock::time_point& sent_at);
+    void onBrokerEvent(const bool connection, const std::chrono::system_clock::time_point& timestamp);
 };

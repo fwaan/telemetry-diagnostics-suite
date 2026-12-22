@@ -32,6 +32,7 @@ add_executable(core_tests
     core/StatusParsingTest.cpp
     core/MongoRepositoryTest.cpp
     core/DecodeTest.cpp
+    core/NetworkStatTest.cpp
 )
 
 target_link_libraries(core_tests

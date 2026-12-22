@@ -19,7 +19,7 @@ MongoConnection::MongoConnection( const std::string& uri, std::string database )
 MongoConnection::~MongoConnection() {
     if (pool_) mongoc_client_pool_destroy(pool_);
     if (uri_) mongoc_uri_destroy(uri_);
-    mongoc_cleanup;
+    mongoc_cleanup();
 }
 
 bool MongoConnection::ping() {

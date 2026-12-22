@@ -20,7 +20,7 @@ namespace ParsingError{
      * 
      * @enum
      * 
-     * Enumerates types of parsing error that can arise from validating a mqtt Message
+     * @brief Enumerates types of parsing error that can arise from validating a mqtt Message
      * 
      */
     enum class eValue{

@@ -98,6 +98,11 @@ set(CORE_SOURCES
     cpp/repository/MongoSampleRepository.cpp
     cpp/repository/MongoEventRepository.cpp
     cpp/models/Device.cpp
+    cpp/network/NetworkStat.cpp
+    cpp/network/sequence_tracker/Qos1SequenceTracker.cpp
+    cpp/network/sequence_tracker/BaseMapSequenceTracker.cpp
+    cpp/network/sequence_tracker/Qos0SequenceTracker.cpp
+    cpp/network/sequence_tracker/SequenceTracker.cpp
 )
 
 add_library(core_lib STATIC ${CORE_SOURCES}
@@ -131,6 +136,15 @@ add_library(core_lib STATIC ${CORE_SOURCES}
     hpp/Sensor.hpp
     hpp/ISensor.hpp
     hpp/ISequenceTracker.hpp
+    hpp/INetworkStat.hpp
+    hpp/StatSnapshot.hpp
+    hpp/NetworkStat.hpp
+    hpp/Qos1SequenceTracker.hpp
+    hpp/Sequence.hpp
+    hpp/Qos2SequenceTracker.hpp
+    hpp/Qos0SequenceTracker.hpp
+    hpp/BaseMapSequenceTracker.hpp
+    hpp/SequenceTracker.hpp
 )
 
 target_include_directories(core_lib PUBLIC
