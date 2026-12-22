@@ -46,12 +46,12 @@ TEST_F(NetworkStatTest, TrackCreationAndIdempotency){
 
         for(const auto& sens_id: dev["sensors"]){
             SensorKey s{ dev_id, sens_id.get<std::string>() };
-            EXPECT_EQ(stat.createTrack(s), SensorTrackCreationOutcome::OK);
+            EXPECT_EQ(stat.createTrack(s), StatUpdateOutcome::OK);
         }
     }
 
     SensorKey orphan_key{ "device_fantasma", "sens_01" };
-    EXPECT_EQ(stat.createTrack(orphan_key), SensorTrackCreationOutcome::DEVICE_NOT_FOUND);
+    EXPECT_EQ(stat.createTrack(orphan_key), StatUpdateOutcome::DEVICE_NOT_FOUND);
 }
 
 TEST_F(NetworkStatTest, TrafficIngestionAndSnapshotFromJson){
@@ -60,7 +60,7 @@ TEST_F(NetworkStatTest, TrafficIngestionAndSnapshotFromJson){
         ASSERT_TRUE(stat.createTrack(dev_id));
 
         for (const auto& sens_id : dev["sensors"]) {
-            ASSERT_EQ(stat.createTrack(SensorKey{dev_id, sens_id}), SensorTrackCreationOutcome::OK);
+            ASSERT_EQ(stat.createTrack(SensorKey{dev_id, sens_id}), StatUpdateOutcome::OK);
         }
 
         EXPECT_TRUE(stat.addUnroutable(dev_id, dev["unroutable_packets"].get<std::uint64_t>()));
@@ -119,7 +119,7 @@ TEST_F(NetworkStatTest, HighContentionConcurrencyShouldProduceValidResults){
     const SensorKey key{dev_id, "stess_sens"};
 
     ASSERT_TRUE(stat.createTrack(dev_id));
-    ASSERT_EQ(stat.createTrack(key), SensorTrackCreationOutcome::OK);
+    ASSERT_EQ(stat.createTrack(key), StatUpdateOutcome::OK);
 
     constexpr std::uint8_t NUM_WRITERS = 8;
     constexpr std::uint8_t NUM_READERS = 4;

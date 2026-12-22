@@ -9,7 +9,6 @@ SensorStatVector NetworkStat::AtomicSensorStatVector::toSensorStatVector() const
 }
 
 NetworkStat::NetworkStat(const IDeviceRegistryReader& registry){
-    std::unique_lock<std::shared_mutex> lock(mux);
     auto devices = registry.findAll();
     if(devices.has_value())
         for(const auto& d: devices.value()){
@@ -39,6 +38,7 @@ StatSnapshot NetworkStat::snapshot(std::chrono::system_clock::time_point* timest
         }
     }
 
+    ss.network_uncategorized = uncategorized.load(std::memory_order_relaxed);
     return ss;
 }
 
@@ -117,13 +117,13 @@ bool NetworkStat::createTrack(const std::string& device_id){
     return created;
 }
 
-SensorTrackCreationOutcome NetworkStat::createTrack(const SensorKey& s_key){
+StatUpdateOutcome NetworkStat::createTrack(const SensorKey& s_key){
     std::unique_lock<std::shared_mutex> lock(mux);
 
     auto dev_it = sensor_matrix.find(s_key.device_id);
     if(dev_it == sensor_matrix.end())
-        return SensorTrackCreationOutcome::DEVICE_NOT_FOUND;
+        return StatUpdateOutcome::DEVICE_NOT_FOUND;
 
     auto [sensor_it, created] = dev_it->second.sensor_row.try_emplace(s_key.sensor_id);
-    return (created) ? SensorTrackCreationOutcome::OK : SensorTrackCreationOutcome::SENSOR_ALREADY_TRACKED;
+    return (created) ? StatUpdateOutcome::OK : StatUpdateOutcome::SENSOR_ALREADY_TRACKED;
 }

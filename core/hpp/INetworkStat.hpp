@@ -40,6 +40,7 @@ public:
      * @returns a @see DeviceStatSnapshot composed of both a reference to each device's counts and a count of its generic loss packages
      */
     virtual std::optional<DeviceStatSnapshot> snapshot(const std::string& device_id, std::chrono::system_clock::time_point* timestamp = nullptr) const = 0;
+
 }; 
 
 /**
@@ -70,9 +71,18 @@ public:
      * @brief regiters count unroutable packets for the device
      * @param device_id id of the device
      * @param count number of unroutable packets @default = 1
+     * @overload
      * @returns if the device was found and the packets were registered, false otherwise
      */    
     virtual bool addUnroutable(const std::string& device_id, const std::uint64_t count = 1) = 0;
+
+    /**
+     * @brief registers count unroutable packets for the network
+     * @param count number of unroutable packets @default = 1
+     * @overload
+     * @returns the new value of unroutable packets
+     */
+    virtual std::uint64_t addUnroutable(const std::uint64_t count = 1) = 0;
 
     /**
      * @brief registers a new track for the specified device
@@ -87,7 +97,7 @@ public:
      * @param s_key key of the sensor
      * @overload
      * @attention requires the device to be already tracked
-     * @returns outcome of operation according to rules, @see SensorTrackCreationOutput
+     * @returns outcome of operation according to rules, @see StatUpdateOutcome
      */
-    virtual SensorTrackCreationOutcome createTrack(const SensorKey& s_key) = 0;
+    virtual StatUpdateOutcome createTrack(const SensorKey& s_key) = 0;
 };

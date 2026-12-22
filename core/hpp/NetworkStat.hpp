@@ -49,6 +49,8 @@ class NetworkStat: public INetworkStatReader, public INetworkStatWriter{
     };
 
     std::unordered_map<std::string, DeviceBlock> sensor_matrix;
+    /// @brief number of packets of which a device could not be coupled
+    std::atomic<std::uint64_t> uncategorized{0};
     mutable std::shared_mutex mux;
 
 public:
@@ -58,17 +60,28 @@ public:
     /// @param registry the registry from which to initialize the stat
     explicit NetworkStat(const IDeviceRegistryReader& registry);
 
-    /// @brief  builds snapshot for the system
-    /// @details the snapshot is a copy, not a reference
-    /// @see INetworkStatReader
-    /// @override
-    /// COMPLEXITY: O(D + S) with D number of devices, S number of Sensors 
+    /** 
+     * @brief  builds snapshot for the system
+     * @details the snapshot is a copy, not a reference
+     * @see INetworkStatReader
+     *  @override
+     * @warning the resulting snapshot is not a valid picture of the system. Because the method to register packets uses a shared lock, (data race avoided with atomic)
+     * and also the snapshot uses a shared lock to maximaze concurrency, the very concrete edge case for wich one of the sensors in the system is being
+     * updated whilst the snapshot is being built resulting in a snapshot of different statuses of the network CAN OCCOUR.
+     * However such an implementation is maintained because the inaccuracy that can arise and be mesaured in a 1Hz system is supposed to be neglectable
+     * Should the system requirements change, a different version of the snapshot should be designed.
+     * If the only concern is to get an authentic snapshot of the system, the only change that should be done is to change the shared lock in this function
+     * into a unique lock
+     * For the reasons explained above this was not done and the function was kept on shared lock, if need so, please request the change
+     * COMPLEXITY: O(D + S) with D number of devices, S number of Sensors 
+    */
     StatSnapshot snapshot(std::chrono::system_clock::time_point* timestamp = nullptr) const override;
 
     /// @brief builds snapshot for the sensor 
     /// @see INetworkStatReader
     /// @details the snapshot is a copy, not a reference
     /// @override
+    /// @warning the resulting snapshot is not punctual, for further informations see snapshot(std::chrono::system_clock:time_point*)
     /// COMPLEXITY: O(1)
     std::optional<SensorStatVector> snapshot(const SensorKey& s_key, std::chrono::system_clock::time_point* timestamp = nullptr) const override;
 
@@ -76,6 +89,7 @@ public:
     /// @see INetworkStatReader
     /// @details the snapshot is a copy, not a reference
     /// @override
+    /// @warning the resulting snapshot is not punctual, for further informations see snapshot(std::chrono::system_clock:time_point*)
     /// COMPLEXITY: O(1)
     std::optional<DeviceStatSnapshot> snapshot(const std::string& device_id, std::chrono::system_clock::time_point* timestamp = nullptr) const override;
 
@@ -85,10 +99,15 @@ public:
     /// @override
     StatCounterCreationOutcome add(const SensorKey& s_key, const PacketType type, const std::uint64_t count = 1) override;
 
-    /// @brief registers count unregistered packets to the device
+    /// @brief registers count unroutable packets to the device
     /// @see INetworkStatWriter
     /// @override
     bool addUnroutable(const std::string& device_id, const std::uint64_t count = 1) override;
+
+    /// @brief registers count unroutable packets to the network
+    /// @see INetworkStatWriter
+    /// @override
+    inline std::uint64_t addUnroutable(const std::uint64_t count = 1) override { return uncategorized.fetch_add(count, std::memory_order_relaxed); };
 
     /// @brief tries to create a track for the specified device
     /// @see INetworkStatWriter
@@ -96,7 +115,7 @@ public:
     bool createTrack(const std::string& device_id) override;
 
     /// @brief tries to create a track for the specified sensor 
-    /// @see INetworkStatReader
+    /// @see INetworkStatWriter
     /// @override
-    SensorTrackCreationOutcome createTrack(const SensorKey& s_key) override;
+    StatUpdateOutcome createTrack(const SensorKey& s_key) override;
 };

@@ -23,7 +23,7 @@ enum class StatCounterCreationOutcome{
  * @enum
  * @brief represents the possible outcome of the createTrack function for sensors of @see INetworkStatWriter
  */
-enum class SensorTrackCreationOutcome{
+enum class StatUpdateOutcome{
     OK, ///creation went correctly
     DEVICE_NOT_FOUND, ///the sensor is part of an untracked device
     SENSOR_ALREADY_TRACKED ///a track for the sensor is already in place
@@ -55,6 +55,8 @@ struct StatSnapshot{
     std::unordered_map<SensorKey, SensorStatVector> sensors_matrix;
     /// @brief a map that connects each device with the uncategorized lost packages, fallback for when the message's sending sensor cannot be reconstructed
     std::unordered_map<std::string, std::uint64_t> uncategorized;
+    /// @brief number of packets of which not even the device id was reconstructed
+    std::uint64_t network_uncategorized;
 };
 
 /**
